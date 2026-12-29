@@ -14,6 +14,6 @@ public interface TallerTreesConfig extends Config
     )
     default boolean outlineBehindTrees()
     {
-        return true;
+        return false;
     }
 }

@@ -18,7 +18,7 @@ Requires RuneLite's **GPU** plugin or [117 HD](https://runelite.net/plugin-hub/s
 
 ## Outline behind trees
 
-Shows a soft outline when a tree covers you.
+Shows a soft outline when a tree covers you. Off by default.
 
 <p><img src="docs/Outline.png" alt="A soft white outline of the player showing through the leaves of a large tree" width="765"></p>
 
