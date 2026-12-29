@@ -4,7 +4,7 @@
 
 Covers all of Gielinor, from Kourend and Varlamore to the Kharidian Desert.
 
-<p><img src="docs/Path.png" alt="A player on a winding path between tall trees" width="765"></p>
+<p><img src="docs/Path.png" alt="A player on a path between trees several times their height" width="765"></p>
 
 Requires RuneLite's **GPU** plugin or [117 HD](https://runelite.net/plugin-hub/show/117hd).
 
