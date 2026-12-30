@@ -86,7 +86,7 @@ public class RetreePlugin extends Plugin
     // A null value marks a spirit tree whose current form must be checked in range.
     private final Map<GameObject, Crown> trees = new IdentityHashMap<>();
     private final Map<GameObject, RuneLiteObject> active = new IdentityHashMap<>();
-    private final Map<GameObject, GameObject> acaciaTops = new IdentityHashMap<>();
+    private final Map<GameObject, GameObject> upperParts = new IdentityHashMap<>();
     // Identical trees facing the same direction can stand on different slopes.
     private final Map<GameObject, Model> grounded = new IdentityHashMap<>();
     private final Map<Autumn, Map<Crown, Shared>> models = new EnumMap<>(Autumn.class);
@@ -132,7 +132,7 @@ public class RetreePlugin extends Plugin
         visuals.reset(client.getDrawCallbacks());
         active.values().forEach(obj -> obj.setActive(false));
         active.clear();
-        acaciaTops.clear();
+        upperParts.clear();
         grounded.clear();
         trees.clear();
         models.clear();
@@ -200,15 +200,12 @@ public class RetreePlugin extends Plugin
         grounded.remove(object);
         trees.remove(object);
         remove(object);
-        if (!acaciaTops.isEmpty() && object != null && object.getId() == ObjectID.AVIUM_ACACIA_CANOPY_1)
+        for (Map.Entry<GameObject, GameObject> pair : upperParts.entrySet())
         {
-            for (Map.Entry<GameObject, GameObject> pair : acaciaTops.entrySet())
+            if (pair.getValue() == object)
             {
-                if (pair.getValue() == object)
-                {
-                    remove(pair.getKey());
-                    break;
-                }
+                remove(pair.getKey());
+                break;
             }
         }
     }
@@ -219,7 +216,7 @@ public class RetreePlugin extends Plugin
         if (obj != null)
         {
             visuals.restore(tree);
-            GameObject top = acaciaTops.remove(tree);
+            GameObject top = upperParts.remove(tree);
             if (top != null)
             {
                 visuals.restore(top);
@@ -431,18 +428,19 @@ public class RetreePlugin extends Plugin
                 return;
             }
             GameObject top = null;
-            if (kind == Crown.ACACIA)
+            int upper = kind.upperObject();
+            if (upper != -1)
             {
                 // A second, lower canopy would be visible through the trunk
                 // on renderers without replacement. Keep both native there.
                 top = replace && visuals.canReplace(tree)
-                    ? UpperCanopy.find(tree, ObjectID.AVIUM_ACACIA_CANOPY_1, Varlamore.CANOPY_RISE) : null;
+                    ? UpperCanopy.find(tree, upper, Varlamore.CANOPY_RISE) : null;
                 if (top == null || !visuals.canReplace(top))
                 {
                     remove(tree);
                     return;
                 }
-                if (existing != null && top != acaciaTops.get(tree))
+                if (existing != null && top != upperParts.get(tree))
                 {
                     remove(tree);
                     existing = null;
@@ -524,7 +522,7 @@ public class RetreePlugin extends Plugin
                 visuals.replace(tree);
                 if (top != null)
                 {
-                    acaciaTops.put(tree, top);
+                    upperParts.put(tree, top);
                     visuals.replace(top);
                 }
             }

@@ -15,7 +15,7 @@ final class FarmModel
 {
     private enum Patch
     {
-        TREE, HARDWOOD, FRUIT, CALQUAT;
+        TREE, HARDWOOD, FRUIT, CALQUAT, WHITE;
 
         final Map<Integer, FarmModel> forms = new HashMap<>();
 
@@ -85,6 +85,8 @@ final class FarmModel
         PARENTS.put(FARMING_CALQUAT_TREE_PATCH_2, Patch.CALQUAT);
         PARENTS.put(FARMING_CALQUAT_TREE_PATCH_3, Patch.CALQUAT);
 
+        PARENTS.put(GARDEN_WHITE_TREE_PATCH, Patch.WHITE);
+
         // Width and height use the game's scale units, with 128 = native.
         // Leave room for the neighboring patches and keep roots on the soil.
         // Use one enlargement factor per textured tree, including its separate top.
@@ -92,7 +94,7 @@ final class FarmModel
         Patch.TREE.mature(WILLOW_TREE_FULLYGROWN_1, WILLOW_TREE_FULLYGROWN_2,
             tree(160, 160, part(8137, 206, 291)));
         Patch.TREE.mature(MAPLE_TREE_FULLYGROWN_1, MAPLE_TREE_FULLYGROWN_2,
-            maple());
+            planted(128, 25, 0, LARGE_PLOT, Maple.parts()));
         Patch.TREE.mature(YEW_TREE_FULLYGROWN_1, YEW_TREE_FULLYGROWN_2,
             tree(161, 161, part(8143, 198, 320)));
         Patch.TREE.mature(MAGIC_TREE_FULLYGROWN_1, MAGIC_TREE_FULLYGROWN_2,
@@ -105,9 +107,9 @@ final class FarmModel
         Patch.HARDWOOD.mature(CAMPHOR_TREE_FULLYGROWN_CLAIMXP, CAMPHOR_TREE_FULLYGROWN,
             tropical(144, part(58626, 243, 425).textures(8, 194, 60, 195)));
         Patch.HARDWOOD.mature(IRONWOOD_TREE_FULLYGROWN_CLAIMXP, IRONWOOD_TREE_FULLYGROWN,
-            tropical(156, part(58643, 509, 479).textures(8, 198, 60, 199)));
+            planted(112, 15, 500, SMALL_PLOT, Ironwood.parts()));
         Patch.HARDWOOD.mature(ROSEWOOD_TREE_FULLYGROWN_CLAIMXP, ROSEWOOD_TREE_FULLYGROWN,
-            tropical(141, part(58661, 413, 331)));
+            planted(112, 15, 500, SMALL_PLOT, Rosewood.parts()));
 
         // Each harvest mesh contains the entire visible crop for that count.
         // Reuse it intact, never infer a number of fruit from its geometry.
@@ -147,6 +149,21 @@ final class FarmModel
             156, 165, 25, part(7960, 155, 280),
             part(7943, 19, 34), part(7944, 38, 68), part(7945, 57, 102),
             part(7946, 76, 136), part(7947, 95, 170), part(7948, 114, 204));
+
+        // The white tree in Varrock's garden, bare or with one to four fruit.
+        TreeModel wood = white(9221, 590, 1088), leaves = white(9216, 315, 252);
+        TreeModel[] fruit = {null, white(9211, 43, 62), white(9212, 86, 124),
+            white(9213, 129, 186), white(9214, 172, 248)};
+        for (int n = 0; n < fruit.length; n++)
+        {
+            Patch.WHITE.forms.put(GARDEN_WHITE_TREE_FULLYGROWN + n,
+                new FarmModel(154, 154, 25, 0, 0, wood, leaves, fruit[n]));
+        }
+    }
+
+    private static TreeModel white(int id, int vertices, int faces)
+    {
+        return part(id, vertices, faces).colors(21712, 2167, 21714, 2159, 21720, 2157, 5338, 5198);
     }
 
     private static void pair(Patch family, int base, int top)
@@ -217,13 +234,12 @@ final class FarmModel
             part(8041, 116, 203), LARGE_PLOT, leaves);
     }
 
-    // The same maple as in the wild, standing in the plot.
-    private static FarmModel maple()
+    // The same tree as in the wild, standing in the plot.
+    private static FarmModel planted(int scale, int ambient, int contrast, TreeModel plot, TreeModel... wild)
     {
-        TreeModel[] wild = Maple.parts();
         TreeModel[] parts = Arrays.copyOf(wild, wild.length + 1);
-        parts[wild.length] = LARGE_PLOT;
-        return new FarmModel(128, 128, 25, 0, 0, parts);
+        parts[wild.length] = plot;
+        return new FarmModel(scale, scale, ambient, contrast, 0, parts);
     }
 
     private static FarmModel tree(int width, int height, TreeModel trunk)

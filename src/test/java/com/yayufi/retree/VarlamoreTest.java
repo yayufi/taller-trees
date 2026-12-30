@@ -132,7 +132,7 @@ public class VarlamoreTest
     @Test
     public void sunbleakPalmsClearIronwoodWithoutStretchingTheirFronds()
     {
-        float ironwood = 407 * (1 + Growth.FORKED.extraHeight);
+        float ironwood = 665;
         for (int[] p : new int[][]{
             {ObjectID.PALM_UPDATE01, 58683, 1179, 1570, 521, 146},
             {ObjectID.PALM_UPDATE02, 58684, 1179, 1569, 538, 209},
@@ -143,7 +143,7 @@ public class VarlamoreTest
             palm.getVerticesY()[2] = -p[5];
             palm.getVerticesZ()[2] = -72;
             assertSame(lit, build(Crown.forObject(p[0]), client, 0, TreeVisuals.Mode.GPU));
-            assertTrue(-palm.getVerticesY()[1] > 1.24f * ironwood);
+            assertTrue(-palm.getVerticesY()[1] > 1.1f * ironwood);
             assertEquals(1.46f * p[4], -palm.getVerticesY()[1], EPSILON);
             assertEquals(1.20f * (p[4] - p[5]), palm.getVerticesY()[2] - palm.getVerticesY()[1], EPSILON);
             assertEquals(1.20f * 115, palm.getVerticesX()[2], EPSILON);

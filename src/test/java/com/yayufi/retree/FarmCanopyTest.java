@@ -46,11 +46,44 @@ public class FarmCanopyTest
     }
 
     @Test
+    public void theWhiteTreeGrowsWithItsFruitAndYoungTreesStayNative()
+    {
+        for (int n = 0; n <= 4; n++)
+        {
+            ModelData[] parts = {mesh(9221, 590, 1088), mesh(9216, 315, 252), n == 0 ? null
+                : mesh(9210 + n, 43 * n, 62 * n)};
+            for (int i = 0; i < (n == 0 ? 2 : 3); i++)
+            {
+                short[] colors = new short[parts[i].getVerticesX().length * 2];
+                when(client.loadModelData(i == 0 ? 9221 : i == 1 ? 9216 : 9210 + n).getFaceColors()).thenReturn(colors.clone());
+                when(parts[i].getFaceColors()).thenReturn(colors);
+            }
+            FarmModel.forForm(GARDEN_WHITE_TREE_PATCH, GARDEN_WHITE_TREE_FULLYGROWN + n)
+                .build(client, 0, TreeVisuals.Mode.GPU);
+            for (ModelData part : parts)
+            {
+                if (part != null)
+                {
+                    verify(part).scale(154, 154, 154);
+                    verify(part).recolor((short) 21712, (short) 2167);
+                }
+            }
+            verify(client).mergeModels(any(ModelData[].class), eq(n == 0 ? 2 : 3));
+            clearInvocations(client);
+        }
+        assertNull(FarmModel.forForm(GARDEN_WHITE_TREE_PATCH, GARDEN_WHITE_TREE_SEEDLING));
+        assertNull(FarmModel.forForm(GARDEN_WHITE_TREE_PATCH, GARDEN_WHITE_TREE_DEAD));
+        assertNull(FarmModel.forForm(FARMING_TREE_PATCH_1, GARDEN_WHITE_TREE_FULLYGROWN));
+    }
+
+    @Test
     public void onlyLayeredFarmTreesNeedTheirLeavesSorted()
     {
         assertTrue(FarmModel.forForm(FARMING_TREE_PATCH_1, MAPLE_TREE_FULLYGROWN_1).needsLeafSorting());
         assertTrue(FarmModel.forForm(FARMING_TREE_PATCH_1, OAK_TREE_FULLYGROWN_1).needsLeafSorting());
+        assertTrue(FarmModel.forForm(FARMING_HARDWOOD_TREE_PATCH_1, IRONWOOD_TREE_FULLYGROWN).needsLeafSorting());
         assertFalse(FarmModel.forForm(FARMING_TREE_PATCH_1, YEW_TREE_FULLYGROWN_1).needsLeafSorting());
+        assertFalse(FarmModel.forForm(GARDEN_WHITE_TREE_PATCH, GARDEN_WHITE_TREE_FULLYGROWN).needsLeafSorting());
     }
 
     @Test

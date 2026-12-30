@@ -192,10 +192,12 @@ enum Crown
     MAHOGANYTREE_UPDATE(tree(37874, 324, 611, Growth.MATURE), ObjectID.MAHOGANYTREE_UPDATE),
     JATOBA(tree(58659, 377, 443, Growth.FORKED).textures(8, 190, 60, 191), ObjectID.JATOBA_TREE),
     CAMPHOR(tree(58626, 243, 425, Growth.FORKED).textures(8, 194, 60, 195), ObjectID.CAMPHOR_TREE),
-    IRONWOOD(tree(58643, 509, 479, Growth.FORKED).textures(8, 198, 60, 199), ObjectID.IRONWOOD_TREE),
-    ROSEWOOD(tree(58661, 413, 331, Growth.FORKED), ObjectID.ROSEWOOD_TREE),
+    IRONWOOD(Ironwood.tree(), ObjectID.IRONWOOD_TREE),
+    ROSEWOOD(Rosewood.tree(), ObjectID.ROSEWOOD_TREE),
 
     ACHEY(tree(3448, 197, 403, Growth.BROAD).light(0, 0), ObjectID.ACHEY_TREE),
+
+    ELEGANT(Courtyard.elegant(), ObjectID.FAI_VARROCK_COURTYARD_TREE_BASE),
 
     // Tropical trees and mangroves
     TROPICAL_FAN_1(Palm.FAN.wild(58687, 360, 582).light(20, 625), ObjectID.PLANT_TROPICAL_FAN01_SMALL),
@@ -290,6 +292,13 @@ enum Crown
             default:
                 return true;
         }
+    }
+
+    // Some trees continue in a second object on the floor above.
+    int upperObject()
+    {
+        return this == ACACIA ? ObjectID.AVIUM_ACACIA_CANOPY_1
+            : this == ELEGANT ? ObjectID.FAI_VARROCK_COURTYARD_TREE_TOP : -1;
     }
 
     boolean hasInnerLeaves()

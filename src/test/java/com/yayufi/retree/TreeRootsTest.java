@@ -243,7 +243,7 @@ public class TreeRootsTest
             }
             else
             {
-                boolean whole = crown.completeTree() && crown != Crown.ACACIA;
+                boolean whole = crown.completeTree() && crown.upperObject() == -1;
                 assertEquals(crown.name(), whole ? TreeRoots.NATIVE : null, terrain);
             }
         }

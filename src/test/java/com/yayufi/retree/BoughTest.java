@@ -16,7 +16,7 @@ import static org.mockito.ArgumentMatchers.anyShort;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-// Maples keep their trunk and get new boughs.
+// Maples, ironwoods and rosewoods keep their trunk and get new boughs.
 public class BoughTest
 {
     private static final int LEAVES = 49;
@@ -121,6 +121,30 @@ public class BoughTest
     }
 
     @Test
+    public void hardwoodTrunksGrowWithoutLeavingTheGround()
+    {
+        // Wood vertices only, the tufts of leaves become the inside of a bough.
+        for (boolean iron : new boolean[]{true, false})
+        {
+            int count = iron ? 509 : 413, first = iron ? 270 : 250;
+            float[] x = new float[count], y = new float[count], z = new float[count];
+            for (int i = 0; i < count; i++)
+            {
+                x[i] = z[i] = i % 7;
+                y[i] = i < first ? -300 - i % 5 : -360f * (i - first) / (count - 1 - first);
+            }
+            ModelData data = mesh(x, y, z, first, iron ? 479 : 331, 8);
+            assertTrue(iron ? Ironwood.trunk(data, count) : Rosewood.trunk(data, count));
+            assertEquals(0, y[first], 0);
+            for (int i = first + 1; i < count; i++)
+            {
+                assertTrue(y[i] < y[i - 1]);
+            }
+            assertTrue("Limbs reach the leaves", y[count - 1] < -500 && y[count - 1] > -600);
+        }
+    }
+
+    @Test
     public void aChangedModelStaysNative()
     {
         ModelData data = trunk();
@@ -134,7 +158,38 @@ public class BoughTest
     }
 
     @Test
-    public void wildAndFarmedMaplesShareTheirPartsAndOnlyGpuAddsInnerLeaves()
+    public void solidLeavesReplaceOnlyTheChosenRows()
+    {
+        Client client = mock(Client.class);
+        ModelData copy = leaves(37, 48);
+        ModelData source = source(client, 8040, copy);
+        assertSame(copy, SIDE.leaves(202).cap(12, 25, 203).detached(client, Autumn.NONE));
+        for (int i = 0; i < 37; i++)
+        {
+            assertEquals("Leaf " + i, i >= 12 && i < 25 ? 203 : 8, copy.getFaceTextures()[i]);
+        }
+        assertArrayEquals(new short[48], source.getFaceTextures());
+    }
+
+    @Test
+    public void wildAndFarmedTreesShareTheirPartsAndOnlyGpuAddsInnerLeaves()
+    {
+        check(Crown.MAPLE, trunk(), 12928, 4, 7768,
+            FarmModel.forForm(ObjectID.FARMING_TREE_PATCH_1, ObjectID.MAPLE_TREE_FULLYGROWN_1), 128);
+        check(Crown.IRONWOOD, hardwood(509, 479), 58643, 4, 7767,
+            FarmModel.forForm(ObjectID.FARMING_HARDWOOD_TREE_PATCH_1, ObjectID.IRONWOOD_TREE_FULLYGROWN), 112);
+        check(Crown.ROSEWOOD, hardwood(413, 331), 58661, 3, 7767,
+            FarmModel.forForm(ObjectID.FARMING_HARDWOOD_TREE_PATCH_1, ObjectID.ROSEWOOD_TREE_FULLYGROWN), 112);
+    }
+
+    private static ModelData hardwood(int vertices, int faces)
+    {
+        float[] y = new float[vertices];
+        Arrays.fill(y, -300);
+        return mesh(new float[vertices], y, new float[vertices], 0, faces, 8);
+    }
+
+    private static void check(Crown wild, ModelData wood, int id, int boughs, int plot, FarmModel farm, int scale)
     {
         for (TreeVisuals.Mode mode : TreeVisuals.Mode.values())
         {
@@ -143,8 +198,12 @@ public class BoughTest
                 Client client = mock(Client.class);
                 ModelData merged = mock(ModelData.class, RETURNS_SELF);
                 ModelData crown = leaves(84, 84);
-                ModelData wood = trunk();
-                source(client, 12928, wood);
+                clearInvocations(wood);
+                if (id == 12928)
+                {
+                    wood = trunk();
+                }
+                source(client, id, wood);
                 source(client, 33240, crown);
                 boolean gpu = mode == TreeVisuals.Mode.GPU;
                 CanopyShadeTest inner = new CanopyShadeTest();
@@ -161,24 +220,23 @@ public class BoughTest
                     when(copy.cloneTextures()).thenReturn(copy);
                     return copy;
                 });
-                source(client, 7768, mesh(new float[4], new float[4], new float[4], 0, 2, -1));
-                int faces = 448 + 84 + 4 * 48 + (gpu ? 48 : 0) + (farmed ? 2 : 0);
+                source(client, plot, mesh(new float[4], new float[4], new float[4], 0, 2, -1));
+                int faces = wood.getFaceCount() + 84 + boughs * 48 + (gpu ? 48 : 0) + (farmed ? 2 : 0);
                 when(merged.getFaceCount()).thenReturn(faces);
                 when(merged.light(anyInt(), anyInt(), anyInt(), anyInt(), anyInt())).thenReturn(mock(Model.class));
                 when(client.mergeModels(any(ModelData[].class), anyInt())).thenReturn(merged);
                 if (farmed)
                 {
-                    assertNotNull(mode.name(), FarmModel.forForm(ObjectID.FARMING_TREE_PATCH_1,
-                        ObjectID.MAPLE_TREE_FULLYGROWN_1).build(client, 0, mode));
-                    verify(wood, never()).scale(anyInt(), anyInt(), anyInt());
+                    assertNotNull(wild + " " + mode, farm.build(client, 0, mode));
+                    verify(wood, scale == 128 ? never() : times(1)).scale(scale, scale, scale);
                 }
                 else
                 {
-                    assertSame(mode.name(), merged, Crown.MAPLE.assemble(client, Autumn.NONE, mode));
+                    assertSame(wild + " " + mode, merged, wild.assemble(client, Autumn.NONE, mode));
                 }
                 verify(client).mergeModels(any(ModelData[].class),
-                    eq(6 + (gpu ? 1 : 0) + (farmed ? 1 : 0)));
-                verify(client, times(gpu ? 5 : 4)).loadModelData(8040);
+                    eq(2 + boughs + (gpu ? 1 : 0) + (farmed ? 1 : 0)));
+                verify(client, times(boughs + (gpu ? 1 : 0))).loadModelData(8040);
                 verify(crown, never()).recolor(anyShort(), anyShort());
             }
         }

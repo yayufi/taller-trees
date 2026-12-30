@@ -29,6 +29,7 @@ final class TreeModel
     private TreeModel[] details;
     private TreeRoots roots;
     private boolean rebuilt;
+    private int capFirst, capEnd, capTexture = -1;
 
     private TreeModel(int id, int vertices, int faces, Shape growth)
     {
@@ -67,6 +68,15 @@ final class TreeModel
     TreeModel textures(int... pairs)
     {
         textures = pairs;
+        return this;
+    }
+
+    // Leaves between these vertices get a texture without gaps.
+    TreeModel cap(int first, int end, int texture)
+    {
+        capFirst = first;
+        capEnd = end;
+        capTexture = texture;
         return this;
     }
 
@@ -113,7 +123,7 @@ final class TreeModel
     {
         // Foliage requires the original timber. These pine and darkwood
         // models have additional game-owned meshes absent from our copy.
-        return growth instanceof Varlamore || isRebuilt() || isPalm()
+        return growth instanceof Varlamore || growth instanceof Courtyard || isRebuilt() || isPalm()
             || (growth instanceof Growth && id != 16293 && id != 61089 && id != 61092);
     }
 
@@ -297,6 +307,14 @@ final class TreeModel
             for (int i = 0; textures != null && i < textures.length; i += 2)
             {
                 copy.retexture((short) textures[i], (short) textures[i + 1]);
+            }
+            for (int i = 0; capTexture != -1 && i < faces; i++)
+            {
+                int corner = copy.getFaceIndices1()[i];
+                if (corner >= capFirst && corner < capEnd)
+                {
+                    copy.getFaceTextures()[i] = (short) capTexture;
+                }
             }
             palette.apply(copy);
         }

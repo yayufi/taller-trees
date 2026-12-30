@@ -24,7 +24,7 @@ public class TreeCoverageTest
                 seen.add(crown);
             }
         }
-        assertEquals(167, count);
+        assertEquals(168, count);
         assertEquals(EnumSet.allOf(Crown.class), seen);
     }
 
@@ -43,7 +43,8 @@ public class TreeCoverageTest
             ObjectID.TREE_PINE_BRACKENTOP01, ObjectID.TREE_PINE_BRACKENTOP02, ObjectID.TREE_PINE_BRACKENTOP03,
             ObjectID.TREE_REDWOOD_DEFAULT01, ObjectID.TREE_REDWOOD_DEFAULT02, ObjectID.TREE_REDWOOD_DEFAULT03,
             ObjectID.XMAS24_TREE01_SNOW01, ObjectID.XMAS24_TREE02_SNOW01, ObjectID.XMAS24_OAKTREE01_SNOW01,
-            ObjectID.LEPRECHAUNTREE
+            ObjectID.LEPRECHAUNTREE,
+            ObjectID.FAI_VARROCK_COURTYARD_TREE_BASE
         };
         for (int id : ids)
         {
@@ -79,6 +80,7 @@ public class TreeCoverageTest
             ObjectID.REDWOODTREE_L, ObjectID.REDWOODTREE_R, ObjectID.REDWOODTREE_BOTTOM_CORN1,
             ObjectID.REDWOODTREE_L_CUT, ObjectID.REDWOODTREE_R_CUT, ObjectID.REDWOOD_TREE_FULLYGROWN_0_5,
             ObjectID.REDWOODTREE_CANOPY_UPPER_SIDE1, ObjectID.TREE_REDWOOD_ICON01, ObjectID.TREE_REDWOOD_ICON04,
+            ObjectID.FAI_VARROCK_COURTYARD_TREE_TOP, ObjectID.XMAS24_TREE03_WINTUMBER01,
             ObjectID.AVIUM_ACACIA_CANOPY_1, ObjectID.AVIUM_STONEPINE_BASE_1, ObjectID.AVIUM_STONEPINE_CANOPY_1,
             ObjectID.AVIUM_OAK_1, ObjectID.REGICIDE_TREE_LARGE2,
             ObjectID.TREE_PALM03_BASE, ObjectID.TREE_PALM03_MID, ObjectID.TREE_PALM03_TOP,

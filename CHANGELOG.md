@@ -2,6 +2,11 @@
 
 [Back to Taller Trees](README.md)
 
+## 1.2.0
+
+- Added taller white tree and elegant tree at Varrock Castle.
+- Improved taller ironwoods and rosewoods with wider, fuller crowns, both wild and farmed.
+
 ## 1.1.0
 
 - Improved taller weeping willows with full crowns and long hanging branches.

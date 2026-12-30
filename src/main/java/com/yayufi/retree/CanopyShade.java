@@ -82,6 +82,8 @@ enum CanopyShade
             case 127: return 128;
             case 90: return 89;
             case 194: return 195;
+            case 198: return 199;
+            case 202: return 203;
             case 209: return 210;
             case 211: return 212;
             case 33: case 213: return 214;
@@ -139,7 +141,7 @@ enum CanopyShade
                 {
                     case -1: case 34: // Timber or stars
                         continue;
-                    case 60: case 89: case 128: case 195: case 210: case 212: case 214:
+                    case 60: case 89: case 128: case 195: case 199: case 203: case 210: case 212: case 214:
                         break; // Include cap vertices, match the sides after seasonal overrides.
                     default:
                         int dense = shape.innerTexture(t);

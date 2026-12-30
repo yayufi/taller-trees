@@ -1525,7 +1525,7 @@ public class RetreePluginTest
             ObjectID.OAKTREE, ObjectID.NEWBIEOAKTREE, ObjectID.OAKTREE_NOOP, ObjectID.TREE_OAK_DEFAULT01,
             ObjectID.TUT2_OAK, ObjectID.TUT2_OAK_NOOP, ObjectID.GIM_OAKTREE,
             ObjectID.WILLOW_TREE2, ObjectID.WILLOW_TREE3, ObjectID.WILLOW_TREE4,
-            ObjectID.MAPLETREE, ObjectID.MISC_DUMMY_MAPLETREE,
+            ObjectID.MAPLETREE, ObjectID.MISC_DUMMY_MAPLETREE, ObjectID.IRONWOOD_TREE, ObjectID.ROSEWOOD_TREE,
             ObjectID.XMAS24_TREE01_SNOW01, ObjectID.XMAS24_TREE02_SNOW01, ObjectID.XMAS24_OAKTREE01_SNOW01);
         for (int id = 0; id <= 65535; id++)
         {
@@ -1896,6 +1896,41 @@ public class RetreePluginTest
     {
         assertEquals(visible, plugin.callbacks.drawObject(scene, tree));
         assertEquals(visible, plugin.callbacks.drawObject(scene, top));
+    }
+
+    @Test
+    public void theElegantTreeGrowsOnlyWithItsUpperHalf()
+    {
+        GameObject top = acacia(home);
+        when(tree.getId()).thenReturn(ObjectID.FAI_VARROCK_COURTYARD_TREE_BASE);
+        when(tree.getWorldLocation()).thenReturn(new WorldPoint(3213, 3482, 0));
+        ModelData wood = colored(25862, 279, 409);
+        ModelData leaves = colored(25861, 378, 642);
+        when(client.mergeModels(new ModelData[]{wood, leaves}, 2)).thenReturn(copy);
+        when(copy.getFaceCount()).thenReturn(409 + 642);
+        tick();
+        assertTrue(created.isEmpty());
+        assertNativeAcacia(top, true);
+        when(top.getId()).thenReturn(ObjectID.FAI_VARROCK_COURTYARD_TREE_TOP);
+        tick();
+        assertEquals(1, created.size());
+        assertNativeAcacia(top, false);
+        assertEquals(-120, wood.getVerticesY()[0], .001f);
+        assertEquals(-340 * 1.2f, leaves.getVerticesY()[0], .001f);
+        Tile upper = scene.getTiles()[1][25][25];
+        when(upper.getGameObjects()).thenReturn(new GameObject[0]);
+        despawn(top);
+        verify(created.get(0)).setActive(false);
+        tick();
+        assertNativeAcacia(top, true);
+    }
+
+    private ModelData colored(int id, int vertices, int faces)
+    {
+        ModelData data = mesh(id, vertices, faces);
+        when(client.loadModelData(id).getFaceColors()).thenReturn(new short[faces]);
+        when(data.getFaceColors()).thenReturn(new short[faces]);
+        return data;
     }
 
     @Test
