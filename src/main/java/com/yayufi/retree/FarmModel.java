@@ -1,5 +1,6 @@
 package com.yayufi.retree;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import net.runelite.api.Client;
@@ -91,7 +92,7 @@ final class FarmModel
         Patch.TREE.mature(WILLOW_TREE_FULLYGROWN_1, WILLOW_TREE_FULLYGROWN_2,
             tree(160, 160, part(8137, 206, 291)));
         Patch.TREE.mature(MAPLE_TREE_FULLYGROWN_1, MAPLE_TREE_FULLYGROWN_2,
-            tree(166, 166, part(8028, 164, 242)));
+            maple());
         Patch.TREE.mature(YEW_TREE_FULLYGROWN_1, YEW_TREE_FULLYGROWN_2,
             tree(161, 161, part(8143, 198, 320)));
         Patch.TREE.mature(MAGIC_TREE_FULLYGROWN_1, MAGIC_TREE_FULLYGROWN_2,
@@ -216,6 +217,15 @@ final class FarmModel
             part(8041, 116, 203), LARGE_PLOT, leaves);
     }
 
+    // The same maple as in the wild, standing in the plot.
+    private static FarmModel maple()
+    {
+        TreeModel[] wild = Maple.parts();
+        TreeModel[] parts = Arrays.copyOf(wild, wild.length + 1);
+        parts[wild.length] = LARGE_PLOT;
+        return new FarmModel(128, 128, 25, 0, 0, parts);
+    }
+
     private static FarmModel tree(int width, int height, TreeModel trunk)
     {
         return new FarmModel(width, height, 25, 0, 0, trunk, LARGE_PLOT);
@@ -241,6 +251,11 @@ final class FarmModel
         this.contrast = contrast;
         this.topForm = topForm;
         this.parts = parts;
+    }
+
+    boolean needsLeafSorting()
+    {
+        return topForm != 0 || parts[0].needsLeafSorting();
     }
 
     Model build(Client client, int turn, TreeVisuals.Mode mode)

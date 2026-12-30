@@ -34,7 +34,6 @@ public class FarmCanopyTest
     {
         ModelData soil = mesh(7768, 4, 2);
         for (int[] form : new int[][]{
-            {MAPLE_TREE_FULLYGROWN_1, 8028, 164, 242, 166},
             {WILLOW_TREE_FULLYGROWN_1, 8137, 206, 291, 160},
             {YEW_TREE_FULLYGROWN_1, 8143, 198, 320, 161},
             {MAGIC_TREE_FULLYGROWN_1, 7987, 314, 537, 154}})
@@ -44,6 +43,14 @@ public class FarmCanopyTest
             verify(data).scale(form[4], form[4], form[4]);
         }
         verify(soil, never()).scale(anyInt(), anyInt(), anyInt());
+    }
+
+    @Test
+    public void onlyLayeredFarmTreesNeedTheirLeavesSorted()
+    {
+        assertTrue(FarmModel.forForm(FARMING_TREE_PATCH_1, MAPLE_TREE_FULLYGROWN_1).needsLeafSorting());
+        assertTrue(FarmModel.forForm(FARMING_TREE_PATCH_1, OAK_TREE_FULLYGROWN_1).needsLeafSorting());
+        assertFalse(FarmModel.forForm(FARMING_TREE_PATCH_1, YEW_TREE_FULLYGROWN_1).needsLeafSorting());
     }
 
     @Test

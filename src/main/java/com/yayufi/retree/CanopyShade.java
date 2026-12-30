@@ -8,14 +8,13 @@ import net.runelite.api.ModelData;
 enum CanopyShade
 {
     //           shoulder    middle      lower edge
-    MAPLE(      .11f, .30f, .46f, .44f, .84f, .67f),
-    PLANTED(    .13f, .23f, .46f, .39f, .81f, .51f),
     ROUND(      .27f, .34f, .57f, .51f, .88f, .77f),
     BROAD(      .32f, .56f, .56f, .63f, .70f, .65f),
     OAK_TOP(    .17f, .33f, .52f, .58f, .68f, .64f),
     CAMPHOR(    .20f, .49f, .51f, .61f, .66f, .64f),
     CONIFER(    .25f, .24f, .54f, .42f, .86f, .59f),
     WILLOW(     .20f, .46f, .42f, .60f, .59f, .60f),
+    WEEPING(    .16f, .58f, .40f, .78f, .84f, .78f),
     MAGIC(      .29f, .57f, .51f, .67f, .75f, .58f),
     FLAT(       .34f, .46f, .50f, .53f, .60f, .57f),
     MANGROVE(   .43f, .41f, .50f, .44f, .61f, .51f);
@@ -33,14 +32,12 @@ enum CanopyShade
         this.lowerWidth = lowerWidth;
     }
 
-    // One continuous fill would bridge the gaps between yew boughs and
-    // draped willow forks. Spirit trees already have live leaves underneath.
+    // One continuous fill would bridge the gaps between yew boughs. Weeping
+    // willows fill their added crown instead. Spirit trees already have live leaves underneath.
     static CanopyShade profile(int id)
     {
         switch (id)
         {
-            case 8023: return MAPLE;
-            case 8028: return PLANTED;
             case 1637: return ROUND;
             case 1570: case 1571: return BROAD;
             case 8043: case 33240: return OAK_TOP;
@@ -57,7 +54,11 @@ enum CanopyShade
 
     static ModelData create(Client client, int id, ModelData tree)
     {
-        CanopyShade shape = profile(id);
+        return create(client, id, tree, profile(id));
+    }
+
+    static ModelData create(Client client, int id, ModelData tree, CanopyShade shape)
+    {
         if (shape == null)
         {
             return null;
@@ -69,7 +70,7 @@ enum CanopyShade
         }
         TreeModel inner = TreeModel.tree(8040, 37, 48, (data, count) -> shape.fit(data, b));
         // Dense native leaves block the skyline but retain detail when seen
-        // from below. Keep the darker green behind ordinary trees and oaks.
+        // from below. Match the outer leaves, or the inside shows as gray.
         return inner.textures(8, b.texture).detached(client, Autumn.NONE);
     }
 
@@ -77,8 +78,7 @@ enum CanopyShade
     {
         switch (side)
         {
-            case 8: return this == ROUND || this == BROAD ? 89 : 60;
-            case 30: return 60;
+            case 8: case 30: return 60;
             case 127: return 128;
             case 90: return 89;
             case 194: return 195;

@@ -1441,8 +1441,8 @@ public class RetreePluginTest
     public void farmedTreesRebuildTheirLeavesWhenGpuAndHdSwap()
     {
         var gpu = enableGpu();
-        patch(ObjectID.FARMING_TREE_PATCH_4, ObjectID.MAPLE_TREE_FULLYGROWN_1);
-        ModelData maple = mesh(8028, 164, 242);
+        patch(ObjectID.FARMING_TREE_PATCH_4, ObjectID.WILLOW_TREE_FULLYGROWN_1);
+        ModelData willow = mesh(8137, 206, 291);
         mesh(7768, 4, 2);
         tick();
         switchToHD();
@@ -1455,7 +1455,7 @@ public class RetreePluginTest
         tick();
         verify(created.get(1)).setActive(false);
         assertEquals(3, created.size());
-        verify(maple, times(3)).scale(166, 166, 166);
+        verify(willow, times(3)).scale(160, 160, 160);
         assertFalse(plugin.callbacks.drawObject(scene, tree));
     }
 
@@ -1513,7 +1513,7 @@ public class RetreePluginTest
     }
 
     @Test
-    public void onlyOrdinaryTreesAndOaksRequestExtraLeafSorting()
+    public void onlyTreesWithOverlappingLeavesRequestExtraLeafSorting()
     {
         List<Integer> variants = List.of(ObjectID.TREE, ObjectID.NEWBIETREE, ObjectID.LIGHTTREE,
             ObjectID.TREE5, ObjectID.TUT2_TREE, ObjectID.TUT2_TREE_NOOP, ObjectID.ZEP_TREE,
@@ -1524,6 +1524,8 @@ public class RetreePluginTest
             ObjectID.TREE2_AUTUMN01, ObjectID.TREE2_AUTUMN02,
             ObjectID.OAKTREE, ObjectID.NEWBIEOAKTREE, ObjectID.OAKTREE_NOOP, ObjectID.TREE_OAK_DEFAULT01,
             ObjectID.TUT2_OAK, ObjectID.TUT2_OAK_NOOP, ObjectID.GIM_OAKTREE,
+            ObjectID.WILLOW_TREE2, ObjectID.WILLOW_TREE3, ObjectID.WILLOW_TREE4,
+            ObjectID.MAPLETREE, ObjectID.MISC_DUMMY_MAPLETREE,
             ObjectID.XMAS24_TREE01_SNOW01, ObjectID.XMAS24_TREE02_SNOW01, ObjectID.XMAS24_OAKTREE01_SNOW01);
         for (int id = 0; id <= 65535; id++)
         {

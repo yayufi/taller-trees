@@ -73,7 +73,6 @@ public class CanopyTest
     @Test
     public void leafLayersKeepNativeOverlapsFromFringeToTip()
     {
-        checkEdges(8023, Growth.MAPLE, 136, 310, 1.50f);
         checkEdges(8131, Growth.ROUND_WILLOW, 130, 323, 1.40f);
         checkEdges(1667, Growth.EVERGREEN, 45, 384, 1.39f);
         checkEdges(1614, Growth.TALL_EVERGREEN, 64, 558, 1.18f);
@@ -123,58 +122,6 @@ public class CanopyTest
         when(data.getFaceTextures()).thenReturn(new short[1]);
         Canopy.fill(8157, data);
         assertArrayEquals(original, y, 0);
-    }
-
-    @Test
-    public void drapedWillowGrowsEachSkirtAndItsLimbByTheSameFactor()
-    {
-        short[] leaves = new short[58];
-        Arrays.fill(leaves, (short) 30);
-        mesh(65, 58, leaves);
-        Arrays.fill(x, 84, 97, 100);
-        Arrays.fill(y, 84, 97, -100);
-        y[65] = -308;
-        y[84] = -262;
-        y[123] = -231;
-        assertTrue(Growth.DRAPED.shape(data, x.length));
-        Canopy.fill(5528, data);
-        assertEquals(x[84], x[85], .001f);
-        assertEquals(130, x[84], .001f);
-        assertEquals(-162 * 1.30f, y[84] - y[85], .001f);
-        assertEquals(-308 * 1.30f, y[65], .001f);
-        assertEquals(-231 * 1.30f, y[123], .001f);
-        for (short texture : leaves)
-        {
-            assertEquals(30, texture);
-        }
-    }
-
-    @Test
-    public void forkedWillowLeavesTheRearBranchAboveAndBeyondTheLeaves()
-    {
-        short[] leaves = new short[57];
-        Arrays.fill(leaves, (short) 30);
-        mesh(0, 57, leaves);
-        for (int[] indices : new int[][]{data.getFaceIndices1(), data.getFaceIndices2(), data.getFaceIndices3()})
-        {
-            for (int i = 0; i < indices.length; i++)
-            {
-                int local = indices[i];
-                indices[i] = local < 19 ? local : local < 38 ? local + 89 : local + 92;
-            }
-        }
-        y[125] = -288;
-        z[117] = 70;
-        y[128] = -305;
-        z[128] = 97;
-        z[127] = 126;
-        z[130] = -92;
-        assertTrue(Growth.DRAPED.shape(data, x.length));
-        Canopy.fill(5530, data);
-        assertEquals(17 * 1.30f, y[125] - y[128], .001f);
-        assertEquals(27 * 1.30f, z[128] - z[117], .001f);
-        assertEquals(56 * 1.30f, z[127] - z[117], .001f);
-        assertEquals(-92 * 1.30f, z[130], .001f);
     }
 
     @Test

@@ -108,8 +108,6 @@ final class Canopy
 
     static void fill(int id, ModelData data)
     {
-        // The gaps between draped willow crowns expose the forked limbs.
-        // Leave those meshes at their uniform scale, including the rear bough.
         if (id == 8157)
         {
             yew(data, 61, 16);

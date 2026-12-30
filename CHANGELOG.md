@@ -2,11 +2,16 @@
 
 [Back to Taller Trees](README.md)
 
+## 1.1.0
+
+- Redesigned weeping willows with full crowns and long hanging branches.
+- Redesigned maples with forked trunks and wide crowns, both wild and farmed.
+- Fixed gray inner leaves on ordinary trees and oaks.
+
 ## 1.0.1
 
 - Added taller snowy trees in Varrock.
-- Added support for Personal Space, Visibility, Retro NPC Swapper and 2DScape.
-- Added support for GPU (experimental) and Region Locker GPU.
+- Added support for these Plugin Hub plugins: Personal Space, Visibility, Retro NPC Swapper, 2DScape, GPU (experimental) and Region Locker GPU.
 - Fixed original trees showing under taller ones with some plugins on.
 - Fixed distant trees staying small with some plugins on.
 

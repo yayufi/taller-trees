@@ -56,11 +56,12 @@ enum Crown
 
     // Willow, maple, yew and magic
     WILLOW(tree(8131, 204, 291, Growth.ROUND_WILLOW), ObjectID.WILLOWTREE),
-    WILLOW_TREE2(tree(5528, 127, 208, Growth.DRAPED).colors(5786, 8598), ObjectID.WILLOW_TREE2,
-        ObjectID.WILLOW_TREE3),
-    WILLOW_TREE4(tree(5530, 150, 260, Growth.DRAPED).colors(5786, 8598), ObjectID.WILLOW_TREE4),
-    MAPLE(tree(8023, 146, 233, Growth.MAPLE), ObjectID.MAPLETREE),
-    MISC_DUMMY_MAPLETREE(tree(8023, 146, 233, Growth.MAPLE).light(25, 0), ObjectID.MISC_DUMMY_MAPLETREE),
+    WILLOW_TREE2(tree(5528, 127, 208, Willow.LEANING).colors(5786, 8598)
+        .withParts(tree(8137, 206, 291, Willow.LEANING_CROWN)), ObjectID.WILLOW_TREE2, ObjectID.WILLOW_TREE3),
+    WILLOW_TREE4(tree(5530, 150, 260, Willow.FORKED).colors(5786, 8598)
+        .withParts(tree(8137, 206, 291, Willow.FORKED_CROWN)), ObjectID.WILLOW_TREE4),
+    MAPLE(Maple.tree(), ObjectID.MAPLETREE),
+    MISC_DUMMY_MAPLETREE(Maple.tree().light(25, 0), ObjectID.MISC_DUMMY_MAPLETREE),
     YEW(tree(8157, 198, 320, Growth.FORKED), ObjectID.YEWTREE, ObjectID.YEWTREE_NOOP),
     MAGIC(tree(7978, 309, 537, Growth.MAGIC).roots(TreeRoots.MAGIC), ObjectID.MAGICTREE),
     YEWTREE_UPDATE2(tree(58699, 383, 585, Growth.COMPACT).light(10, 375), ObjectID.YEWTREE_UPDATE2),

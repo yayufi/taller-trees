@@ -14,7 +14,7 @@ public class CanopyShadeTest
 {
     private final Client client = mock(Client.class);
     private final ModelData tree = mock(ModelData.class);
-    private final ModelData source = mock(ModelData.class);
+    final ModelData source = mock(ModelData.class);
     private final ModelData shade = mock(ModelData.class, RETURNS_SELF);
     private final float[] y = new float[37];
     private final short[] textures = new short[48];
@@ -76,7 +76,7 @@ public class CanopyShadeTest
     }
 
     @Test
-    public void drapedWillowsAndSpiritTreesKeepTheirOpenCrowns()
+    public void willowBoughsAndSpiritTreesHaveNoFillOfTheirOwn()
     {
         for (int id : new int[]{5528, 5530, 8110, 32107})
         {
@@ -122,7 +122,7 @@ public class CanopyShadeTest
     {
         when(tree.getFaceTextures()).thenReturn(new short[]{33, 33, -1, -1});
         float[] original = tree.getVerticesY().clone();
-        assertSame(shade, CanopyShade.create(client, 8023, tree));
+        assertSame(shade, CanopyShade.create(client, 33240, tree));
         verify(shade, never()).cloneColors();
         verify(shade).cloneTextures();
         verify(shade, never()).recolor(anyShort(), anyShort());
@@ -130,17 +130,6 @@ public class CanopyShadeTest
         verify(source, never()).retexture(anyShort(), anyShort());
         assertArrayEquals(new short[]{33, 33, -1, -1}, tree.getFaceTextures());
         assertArrayEquals(original, tree.getVerticesY(), 0);
-        assertTrue(y[0] > -270 && y[0] < -200);
-        assertTrue(y[16] > -500 && y[16] < -490);
-    }
-
-    @Test
-    public void plantedMapleUsesTheSameInnerLeafTexture()
-    {
-        when(tree.getFaceTextures()).thenReturn(new short[]{33, 33, -1, -1});
-        assertSame(shade, CanopyShade.create(client, 8028, tree));
-        verify(shade).retexture((short) 8, (short) 214);
-        verify(shade, never()).recolor(anyShort(), anyShort());
     }
 
     @Test
@@ -157,7 +146,7 @@ public class CanopyShadeTest
     {
         float[] original = y.clone();
         for (int[] sample : new int[][]{
-            {1637, 8, 89}, {1570, 8, 89}, {1571, 8, 89}, {1637, 90, 89},
+            {1637, 8, 60}, {1570, 8, 60}, {1571, 8, 60}, {1637, 90, 89},
             {1570, 213, 214}, {1571, 33, 214}, {1571, 127, 128}, {8043, 8, 60}, {33240, 8, 60},
             {8900, 8, 60}, {58626, 194, 195}, {1667, 8, 60}, {1611, 8, 60},
             {3944, 30, 60}, {8131, 30, 60}, {8137, 30, 60}, {7978, 8, 60},

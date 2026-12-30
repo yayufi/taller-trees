@@ -1,5 +1,6 @@
 package com.yayufi.retree;
 
+import java.util.Arrays;
 import net.runelite.api.Client;
 import net.runelite.api.GameObject;
 import net.runelite.api.Model;
@@ -27,6 +28,7 @@ final class TreeModel
     private int[] textures;
     private TreeModel[] details;
     private TreeRoots roots;
+    private boolean rebuilt;
 
     private TreeModel(int id, int vertices, int faces, Shape growth)
     {
@@ -74,6 +76,13 @@ final class TreeModel
         return this;
     }
 
+    // A tree that keeps its trunk but gets new boughs of leaves.
+    TreeModel rebuilt()
+    {
+        rebuilt = true;
+        return this;
+    }
+
     TreeModel roots(TreeRoots profile)
     {
         roots = profile;
@@ -84,26 +93,27 @@ final class TreeModel
     // The rest stand over the original timber, which already does.
     TreeRoots terrain()
     {
-        return roots != null ? roots : growth instanceof Growth && completeTree() ? TreeRoots.NATIVE : null;
+        return roots != null ? roots
+            : (growth instanceof Growth || isRebuilt()) && completeTree() ? TreeRoots.NATIVE : null;
     }
 
     boolean hasInnerLeaves()
     {
-        return CanopyShade.profile(id) != null;
+        return isRebuilt() || CanopyShade.profile(id) != null;
     }
 
     boolean needsLeafSorting()
     {
         // Overlapping lobes and skirts use cutout textures, even when
         // the model has no per-face alpha to trigger sorting in HD.
-        return id == 1570 || id == 1637 || id == 1571;
+        return isRebuilt() || id == 1570 || id == 1637 || id == 1571;
     }
 
     boolean completeTree()
     {
         // Foliage requires the original timber. These pine and darkwood
         // models have additional game-owned meshes absent from our copy.
-        return growth instanceof Varlamore || isPalm()
+        return growth instanceof Varlamore || isRebuilt() || isPalm()
             || (growth instanceof Growth && id != 16293 && id != 61089 && id != 61092);
     }
 
@@ -112,9 +122,15 @@ final class TreeModel
         return growth instanceof Palm;
     }
 
+    private boolean isRebuilt()
+    {
+        return rebuilt || growth instanceof Willow;
+    }
+
     ModelData shade(Client client, ModelData tree)
     {
-        return CanopyShade.create(client, id, tree);
+        return CanopyShade.create(client, id, tree,
+            growth instanceof Willow ? CanopyShade.WEEPING : CanopyShade.profile(id));
     }
 
     // Everything except the ground and the light. One mesh serves every
@@ -126,12 +142,13 @@ final class TreeModel
         {
             return null;
         }
-        ModelData whole = copy;
         if (details != null)
         {
             // A missing branch, canopy or fern must leave the entire native
             // object visible. Light the assembled tree in its original order.
             ModelData[] parts = new ModelData[details.length + 1];
+            ModelData inner = mode == TreeVisuals.Mode.GPU && CanopyShade.profile(id) != null
+                ? shade(client, copy) : null;
             parts[0] = copy;
             int count = 1;
             int total = faces;
@@ -150,20 +167,27 @@ final class TreeModel
                 }
                 parts[count++] = data;
                 total += part.faces;
+                if (mode == TreeVisuals.Mode.GPU && inner == null)
+                {
+                    inner = part.shade(client, data);
+                }
             }
             if (id == Varlamore.ACACIA_TRUNK && !Varlamore.joinAcacia(copy, parts[1]))
             {
                 return null;
             }
-            ModelData merged = client.mergeModels(parts, count);
-            if (merged == null || merged.getFaceCount() != total)
+            if (inner != null)
             {
-                return null;
+                parts = Arrays.copyOf(parts, count + 1);
+                parts[count] = inner;
+                ModelData shaded = mergeWithShade(client, parts, count);
+                return shaded == null || shaded.getFaceCount() < total ? null : shaded;
             }
-            whole = merged;
+            ModelData merged = client.mergeModels(parts, count);
+            return merged == null || merged.getFaceCount() != total ? null : merged;
         }
         ModelData inner = mode == TreeVisuals.Mode.GPU ? shade(client, copy) : null;
-        return inner == null ? whole : mergeWithShade(client, new ModelData[]{whole, inner}, 1);
+        return inner == null ? copy : mergeWithShade(client, new ModelData[]{copy, inner}, 1);
     }
 
     boolean needsOwnModel(GameObject tree, int quarterTurn, ModelData mesh)

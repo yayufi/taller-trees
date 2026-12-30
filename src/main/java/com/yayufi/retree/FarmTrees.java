@@ -159,7 +159,7 @@ final class FarmTrees
                 return;
             }
             RuneLiteObject visual = RetreePlugin.place(client, patch, location, plane, orientation, model,
-                mode == TreeVisuals.Mode.HD && kind.topForm != 0);
+                mode == TreeVisuals.Mode.HD && kind.needsLeafSorting());
             if (!visual.isActive())
             {
                 return;

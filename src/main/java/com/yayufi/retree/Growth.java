@@ -9,9 +9,7 @@ enum Growth implements TreeModel.Shape
 {
     //             height gain, roots, lower trunk, canopy, start of crown
     CLASSIC(      .68f, 1.40f, 1.88f, 1.47f, .25f),
-    MAPLE(        .70f, 1.40f, 1.88f, 1.50f, .40f),
     ROUND_WILLOW( .54f, 1.28f, 1.60f, 1.40f, .36f),
-    DRAPED(       .30f),
     FORKED(       .50f, 1.21f, 1.42f, 1.35f, .30f),
     MAGIC(        .32f, 1.24f, 1.46f, 1.40f, .42f),
     EVERGREEN(    .39f),

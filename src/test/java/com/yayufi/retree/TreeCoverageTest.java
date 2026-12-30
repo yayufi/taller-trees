@@ -125,11 +125,11 @@ public class TreeCoverageTest
     }
 
     @Test
-    public void willowHangingBranchesStayVertical()
+    public void evergreensGrowEvenlySoTheirLowBranchesStayAttached()
     {
         float[] x = {100, 100, 100};
         float[] y = {-16, -75, -100};
-        assertTrue(Growth.DRAPED.shape(x, y, new float[3], 3));
+        assertTrue(Growth.EVERGREEN.shape(x, y, new float[3], 3));
         assertEquals(x[0], x[1], .001f);
         assertEquals(x[0], x[2], .001f);
     }
@@ -162,17 +162,6 @@ public class TreeCoverageTest
             assertEquals(leafX[i] * 1.04f, x[i], .01f);
             assertEquals(leafZ[i] * 1.04f, z[i], .01f);
         }
-    }
-
-    @Test
-    public void maplesLiftTheCrownWithoutChangingLeafAspect()
-    {
-        float[] x = {100, 100, 100, 100};
-        float[] y = {0, -11, -42, -100};
-        assertTrue(Growth.MAPLE.shape(x, y, new float[4], 4));
-        assertArrayEquals(new float[]{140, 188, 150, 150}, x, .001f);
-        assertEquals(-42 * 1.50 - 20, y[2], .001);
-        assertEquals(-170, y[3], .001f);
     }
 
     @Test

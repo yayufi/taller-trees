@@ -217,9 +217,9 @@ public class VarlamoreTest
     }
 
     @Test
-    public void everyDecorativeRedwoodTowersOverTheGrownMaplesAndMagicTrees()
+    public void everyDecorativeRedwoodTowersOverTheMaplesAndMagicTrees()
     {
-        float maple = 310 * (1 + Growth.MAPLE.extraHeight);
+        float maple = 690;
         float magic = 450 * (1 + Growth.MAGIC.extraHeight);
         Crown[] redwoods = {Crown.REDWOOD_SHORT, Crown.REDWOOD, Crown.REDWOOD_TALL};
         for (int i = 0; i < redwoods.length; i++)
@@ -229,7 +229,7 @@ public class VarlamoreTest
             assertSame(lit, build(redwoods[i], client));
             float height = -copy.getVerticesY()[1];
             assertEquals(730 * (180 + 10 * i) / 128f * 1.55f, height, EPSILON);
-            assertTrue(height > 2.5f * Math.max(maple, magic));
+            assertTrue(height > 2.2f * Math.max(maple, magic));
             assertEquals(1.25f * 32 * 222 / 128, copy.getVerticesX()[0], EPSILON);
             assertEquals(0, copy.getVerticesY()[0], EPSILON);
             verify(copy).light(ModelData.DEFAULT_AMBIENT - 20, ModelData.DEFAULT_CONTRAST + 2500,
