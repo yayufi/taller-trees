@@ -46,6 +46,14 @@ enum Crown
     TREE2_AUTUMN02(tree(1637, 118, 128, Growth.CLASSIC).colors(3470, 5665).textures(8, 213, 60, 214),
         ObjectID.TREE2_AUTUMN02),
 
+    // Ordinary trees and an oak under the snow of Varrock's Christmas
+    TREE_SNOW(snowy(1570, 90, 110, tree(55836, 91, 150, Growth.CLASSIC.snow(290))).light(25, 625),
+        ObjectID.XMAS24_TREE01_SNOW01),
+    ROUND_SNOW(snowy(1637, 118, 128, tree(55839, 110, 169, Growth.CLASSIC.snow(372))).light(30, 750),
+        ObjectID.XMAS24_TREE02_SNOW01),
+    OAK_SNOW(snowy(1571, 100, 114, tree(55838, 51, 89, Growth.CLASSIC.snow(435))).light(25, 625),
+        ObjectID.XMAS24_OAKTREE01_SNOW01),
+
     // Willow, maple, yew and magic
     WILLOW(tree(8131, 204, 291, Growth.ROUND_WILLOW), ObjectID.WILLOWTREE),
     WILLOW_TREE2(tree(5528, 127, 208, Growth.DRAPED).colors(5786, 8598), ObjectID.WILLOW_TREE2,
@@ -229,6 +237,13 @@ enum Crown
         ObjectID.SPIRITTREE_PRIF_1OP, ObjectID.SPIRITTREE_PRIF_2OPS),
     HOUSE_SPIRIT(tree(32107, 288, 477, Foliage.SPIRIT).light(0, 0),
         ObjectID.POH_SPIRIT_TREE, ObjectID.POH_SPIRIT_RING);
+
+    private static TreeModel snowy(int id, int vertices, int faces, TreeModel snow)
+    {
+        int[] colors = {6257, -27537, 6261, -27533, 6241, -27549, 127, -27533, 3470, 5665};
+        return tree(id, vertices, faces, Growth.CLASSIC).colors(colors).textures(8, 127, 60, 128)
+            .withParts(snow.colors(colors));
+    }
 
     private static final Map<Integer, Crown> BY_ID = new HashMap<>();
 

@@ -126,6 +126,7 @@ final class TreeModel
         {
             return null;
         }
+        ModelData whole = copy;
         if (details != null)
         {
             // A missing branch, canopy or fern must leave the entire native
@@ -155,10 +156,14 @@ final class TreeModel
                 return null;
             }
             ModelData merged = client.mergeModels(parts, count);
-            return merged == null || merged.getFaceCount() != total ? null : merged;
+            if (merged == null || merged.getFaceCount() != total)
+            {
+                return null;
+            }
+            whole = merged;
         }
         ModelData inner = mode == TreeVisuals.Mode.GPU ? shade(client, copy) : null;
-        return inner == null ? copy : mergeWithShade(client, new ModelData[]{copy, inner}, 1);
+        return inner == null ? whole : mergeWithShade(client, new ModelData[]{whole, inner}, 1);
     }
 
     boolean needsOwnModel(GameObject tree, int quarterTurn, ModelData mesh)

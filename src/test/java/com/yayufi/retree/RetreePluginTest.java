@@ -1523,7 +1523,8 @@ public class RetreePluginTest
             ObjectID.GIM_TREE, ObjectID.ZEP_TREE2, ObjectID.ZEP_TREE3,
             ObjectID.TREE2_AUTUMN01, ObjectID.TREE2_AUTUMN02,
             ObjectID.OAKTREE, ObjectID.NEWBIEOAKTREE, ObjectID.OAKTREE_NOOP, ObjectID.TREE_OAK_DEFAULT01,
-            ObjectID.TUT2_OAK, ObjectID.TUT2_OAK_NOOP, ObjectID.GIM_OAKTREE);
+            ObjectID.TUT2_OAK, ObjectID.TUT2_OAK_NOOP, ObjectID.GIM_OAKTREE,
+            ObjectID.XMAS24_TREE01_SNOW01, ObjectID.XMAS24_TREE02_SNOW01, ObjectID.XMAS24_OAKTREE01_SNOW01);
         for (int id = 0; id <= 65535; id++)
         {
             Crown kind = Crown.forObject(id);

@@ -1,10 +1,12 @@
 package com.yayufi.retree;
 
 import java.util.EnumSet;
+import net.runelite.api.ModelData;
 import net.runelite.api.gameval.ObjectID;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
+import static org.mockito.Mockito.*;
 
 public class TreeCoverageTest
 {
@@ -22,7 +24,7 @@ public class TreeCoverageTest
                 seen.add(crown);
             }
         }
-        assertEquals(163, count);
+        assertEquals(166, count);
         assertEquals(EnumSet.allOf(Crown.class), seen);
     }
 
@@ -39,7 +41,8 @@ public class TreeCoverageTest
             ObjectID.TREE_AUTUMN01, ObjectID.TREE2_AUTUMN02, ObjectID.KEBOS_FARMING_GUILD_TREE_FANCY,
             ObjectID.DARKWOOD_TREE_DEFAULT02, ObjectID.AVIUM_ACACIA_1,
             ObjectID.TREE_PINE_BRACKENTOP01, ObjectID.TREE_PINE_BRACKENTOP02, ObjectID.TREE_PINE_BRACKENTOP03,
-            ObjectID.TREE_REDWOOD_DEFAULT01, ObjectID.TREE_REDWOOD_DEFAULT02, ObjectID.TREE_REDWOOD_DEFAULT03
+            ObjectID.TREE_REDWOOD_DEFAULT01, ObjectID.TREE_REDWOOD_DEFAULT02, ObjectID.TREE_REDWOOD_DEFAULT03,
+            ObjectID.XMAS24_TREE01_SNOW01, ObjectID.XMAS24_TREE02_SNOW01, ObjectID.XMAS24_OAKTREE01_SNOW01
         };
         for (int id : ids)
         {
@@ -139,6 +142,26 @@ public class TreeCoverageTest
         assertTrue(Growth.CLASSIC.shape(x, y, new float[4], 4));
         assertArrayEquals(new float[]{140, 188, 147, 147}, x, .001f);
         assertEquals(-168, y[3], .001f);
+    }
+
+    @Test
+    public void snowRisesWithTheLeavesUnderneath()
+    {
+        // The snow's own height is a little above the tree's.
+        float[] x = {60, 90, 0}, y = {-250, -200, -292}, z = {0, 40, 0};
+        float[] leafX = {60, 90, 0, 0}, leafY = {-250, -200, -290, 0}, leafZ = {0, 40, 0, 0};
+        ModelData snow = mock(ModelData.class);
+        when(snow.getVerticesX()).thenReturn(x);
+        when(snow.getVerticesY()).thenReturn(y);
+        when(snow.getVerticesZ()).thenReturn(z);
+        assertTrue(Growth.CLASSIC.snow(290).shape(snow, 3));
+        assertTrue(Growth.CLASSIC.shape(leafX, leafY, leafZ, 4));
+        for (int i = 0; i < 3; i++)
+        {
+            assertTrue("Leaf through the snow", y[i] < leafY[i] - 5 && y[i] > leafY[i] - 20);
+            assertEquals(leafX[i] * 1.04f, x[i], .01f);
+            assertEquals(leafZ[i] * 1.04f, z[i], .01f);
+        }
     }
 
     @Test

@@ -80,7 +80,35 @@ enum Growth implements TreeModel.Shape
 
     boolean shape(float[] x, float[] y, float[] z, int count)
     {
-        float height = height(x, y, z, count);
+        return shape(x, y, z, count, height(x, y, z, count));
+    }
+
+    // Snow is a separate mesh. Lift it by the same curve as the tree below,
+    // which has its own height, so it keeps lying on the leaves.
+    TreeModel.Shape snow(int treeHeight)
+    {
+        return (data, count) ->
+        {
+            float[] x = data.getVerticesX();
+            float[] y = data.getVerticesY();
+            float[] z = data.getVerticesZ();
+            if (height(x, y, z, count) <= 0 || !shape(x, y, z, count, treeHeight))
+            {
+                return false;
+            }
+            // A little thicker, so no leaf pokes through.
+            for (int i = 0; i < count; i++)
+            {
+                x[i] *= 1.04f;
+                y[i] *= 1.02f;
+                z[i] *= 1.04f;
+            }
+            return true;
+        };
+    }
+
+    private boolean shape(float[] x, float[] y, float[] z, int count, float height)
+    {
         if (height <= 0)
         {
             return false;
