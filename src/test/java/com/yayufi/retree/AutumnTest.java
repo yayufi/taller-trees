@@ -1,13 +1,10 @@
 package com.yayufi.retree;
 
-import java.util.List;
 import net.runelite.api.GameObject;
 import net.runelite.api.ModelData;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.client.config.ConfigManager;
-import net.runelite.client.plugins.Plugin;
-import net.runelite.client.plugins.PluginManager;
 import org.junit.Test;
 
 import static org.junit.Assert.*;
@@ -16,22 +13,6 @@ import static org.mockito.Mockito.*;
 public class AutumnTest
 {
     private final ConfigManager config = mock(ConfigManager.class);
-
-    @Test
-    public void requiresActive117HD()
-    {
-        PluginManager plugins = mock(PluginManager.class);
-        Plugin gpu = mock(Plugin.class);
-        Plugin hd = mock(Plugin.class);
-        when(gpu.getName()).thenReturn("GPU");
-        when(hd.getName()).thenReturn("117 HD");
-        when(plugins.getPlugins()).thenReturn(List.of(gpu, hd));
-        when(plugins.isPluginActive(gpu)).thenReturn(true);
-        assertFalse(Autumn.hdActive(null));
-        assertFalse(Autumn.hdActive(plugins));
-        when(plugins.isPluginActive(hd)).thenReturn(true);
-        assertTrue(Autumn.hdActive(plugins));
-    }
 
     @Test
     public void automaticDefaultsToNorthernAutumnAndHonorsSouthernHemisphere()

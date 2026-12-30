@@ -2,14 +2,11 @@ package com.yayufi.retree;
 
 import java.time.LocalDate;
 import java.time.ZoneOffset;
-import java.util.Collection;
 import net.runelite.api.GameObject;
 import net.runelite.api.ModelData;
 import net.runelite.api.coords.WorldPoint;
 import net.runelite.api.gameval.ObjectID;
 import net.runelite.client.config.ConfigManager;
-import net.runelite.client.plugins.Plugin;
-import net.runelite.client.plugins.PluginManager;
 
 // 117 HD selects autumn leaves by scenery ID. A RuneLiteObject has no
 // scenery ID, so approximate those materials with textures from the game.
@@ -27,22 +24,6 @@ enum Autumn
     {
         this.side = (short) side;
         this.top = (short) top;
-    }
-
-    static boolean hdActive(PluginManager plugins)
-    {
-        Collection<Plugin> installed = plugins == null ? null : plugins.getPlugins();
-        if (installed != null)
-        {
-            for (Plugin plugin : installed)
-            {
-                if (plugin != null && "117 HD".equals(plugin.getName()) && plugins.isPluginActive(plugin))
-                {
-                    return true;
-                }
-            }
-        }
-        return false;
     }
 
     static boolean enabled(ConfigManager config)

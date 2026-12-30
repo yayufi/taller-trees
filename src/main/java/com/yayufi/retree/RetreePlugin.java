@@ -35,7 +35,6 @@ import net.runelite.client.eventbus.Subscribe;
 import net.runelite.client.plugins.Plugin;
 import net.runelite.client.plugins.PluginDescriptor;
 import net.runelite.client.plugins.PluginManager;
-import net.runelite.client.plugins.gpu.GpuPlugin;
 import net.runelite.client.ui.overlay.OverlayManager;
 
 @PluginDescriptor(
@@ -68,7 +67,6 @@ public class RetreePlugin extends Plugin
         }
     }
 
-    private boolean registered;
     private boolean autumn;
     private TreeVisuals.Mode modelMode = TreeVisuals.Mode.LAYERED;
 
@@ -83,7 +81,6 @@ public class RetreePlugin extends Plugin
     {
         callbacks.register(visuals);
         overlays.add(outline);
-        registered = true;
     }
 
     // A null value marks a spirit tree whose current form must be checked in range.
@@ -104,16 +101,10 @@ public class RetreePlugin extends Plugin
     @Override
     protected void shutDown()
     {
+        // Not on the client thread, where it could come after the next startUp.
         overlays.remove(outline);
-        clientThread.invoke(() ->
-        {
-            clear();
-            if (registered)
-            {
-                callbacks.unregister(visuals);
-                registered = false;
-            }
-        });
+        callbacks.unregister(visuals);
+        clientThread.invoke(this::clear);
     }
 
     // Software rendering has no distances to compare, and it keeps the originals.
@@ -138,10 +129,7 @@ public class RetreePlugin extends Plugin
     private void clear()
     {
         farms.clear();
-        if (registered)
-        {
-            visuals.reset(client.getDrawCallbacks());
-        }
+        visuals.reset(client.getDrawCallbacks());
         active.values().forEach(obj -> obj.setActive(false));
         active.clear();
         acaciaTops.clear();
@@ -373,16 +361,19 @@ public class RetreePlugin extends Plugin
             changeFloor(view.getPlane());
         }
 
-        DrawCallbacks renderer = registered ? client.getDrawCallbacks() : null;
-        boolean hd = renderer != null && !(renderer instanceof GpuPlugin) && Autumn.hdActive(plugins);
-        boolean hdZones = hd && config != null
-            && !"true".equalsIgnoreCase(config.getConfiguration("hd", "legacyRenderer2"));
-        TreeVisuals.Mode mode = registered ? visuals.begin(scene, renderer, hdZones) : TreeVisuals.Mode.LAYERED;
+        DrawCallbacks renderer = client.getDrawCallbacks();
+        Plugin graphics = TreeVisuals.graphics(renderer, plugins);
+        boolean hd = TreeVisuals.isHd(graphics);
+        if (hd && "true".equalsIgnoreCase(config.getConfiguration("hd", "legacyRenderer2")))
+        {
+            graphics = null;
+        }
+        TreeVisuals.Mode mode = visuals.begin(scene, renderer, graphics);
         boolean replace = mode != TreeVisuals.Mode.LAYERED;
 
-        // Index loaded scenery once, including the outer zones on GPU and HD.
+        // Index loaded scenery once, including the outer zones unless it's software rendering.
         // A distance change only filters that index. Multi-tile trees share an identity.
-        boolean accelerated = replace || hd;
+        boolean accelerated = renderer != null;
         boolean useOuterTiles = accelerated && !instance;
         if (useOuterTiles && !checkedOuterTiles)
         {

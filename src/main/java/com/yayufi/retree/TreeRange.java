@@ -13,7 +13,8 @@ final class TreeRange
     static final int OFFSET = (Constants.EXTENDED_SCENE_SIZE - Constants.SCENE_SIZE) / 2;
     private static final int TILE = Perspective.LOCAL_TILE_SIZE;
     private static final int ZONE = 8 * TILE;
-    private static final int FALLBACK = 24 * TILE;
+    // How far the game draws without a graphics plugin.
+    private static final int SOFTWARE = 25;
     private static final int LEAD = 4;
     private static final int RETAIN = 2 * TILE;
 
@@ -24,8 +25,8 @@ final class TreeRange
     TreeRange(LocalPoint origin, int drawDistance, boolean extended)
     {
         this.origin = origin;
-        this.limit = drawDistance >= 0
-            ? (Math.min(drawDistance, Constants.EXTENDED_SCENE_SIZE) + LEAD) * TILE : 0;
+        int tiles = drawDistance >= 0 ? drawDistance : SOFTWARE;
+        this.limit = (Math.min(tiles, Constants.EXTENDED_SCENE_SIZE) + LEAD) * TILE;
         this.extended = extended;
     }
 
@@ -45,11 +46,7 @@ final class TreeRange
         {
             return false;
         }
-        if (limit == 0)
-        {
-            return origin.distanceTo(point) <= FALLBACK;
-        }
-        // GPU and HD draw a square of zones. Include diagonal sight lines
+        // The game draws a square of tiles or zones. Include diagonal sight lines
         // and let existing trees travel slightly farther before releasing.
         // Trees in one zone switch together, so walking redraws it only once.
         int edge = active ? limit + RETAIN : limit;

@@ -18,7 +18,7 @@ if errorlevel 1 (
   exit /b 1
 )
 :ready
-echo Taller Trees 1.0.0. First launch downloads Gradle and RuneLite.
+echo Taller Trees 1.0.1. First launch downloads Gradle and RuneLite.
 echo Look for Taller Trees in Configuration. Use RuneLite GPU or 117 HD with the legacy renderer off.
 call "%~dp0gradlew.bat" --no-daemon --console=plain run
 if errorlevel 1 (

@@ -52,6 +52,7 @@ public class RetreePluginTest
     {
         plugin.client = client;
         plugin.clientThread = mock(ClientThread.class);
+        plugin.callbacks = new net.runelite.client.callback.RenderCallbackManager();
         plugin.overlays = mock(net.runelite.client.ui.overlay.OverlayManager.class);
         plugin.outline = mock(PlayerOutline.class);
         doAnswer(inv -> { inv.getArgument(0, Runnable.class).run(); return null; })
@@ -231,6 +232,7 @@ public class RetreePluginTest
         verify(scene).getTiles();
         verify(scene).getTileHeights();
         verify(client).getGameState();
+        verify(client, atLeastOnce()).getDrawCallbacks();
         verify(client).getLocalPlayer();
         verify(client, atLeastOnce()).getTopLevelWorldView();
         verify(client).getWorldView(home.getWorldView());
@@ -511,7 +513,7 @@ public class RetreePluginTest
         ObjectComposition elven = parent(prif.getId(), ObjectID.SPIRITTREE_PRIF_1OP, ObjectID.SPIRITTREE_PRIF_2OPS);
         doReturn(form(ObjectID.SPIRITTREE_SMALL_1OP), form(ObjectID.SPIRITTREE_SMALL_2OPS)).when(normal).getImpostor();
         doReturn(form(ObjectID.SPIRITTREE_PRIF_1OP), form(ObjectID.SPIRITTREE_PRIF_2OPS)).when(elven).getImpostor();
-        when(player.getLocalLocation()).thenReturn(home.dx(25 * 128));
+        when(player.getLocalLocation()).thenReturn(home.dx(45 * 128));
         tick();
         verify(client, never()).getObjectDefinition(anyInt());
         when(player.getLocalLocation()).thenReturn(home);
@@ -597,7 +599,7 @@ public class RetreePluginTest
     public void movingOutOfRangeThenBack()
     {
         tick();
-        when(player.getLocalLocation()).thenReturn(home.dx(25 * 128));
+        when(player.getLocalLocation()).thenReturn(home.dx(45 * 128));
         tick();
         verify(created.get(0)).setActive(false);
         when(player.getLocalLocation()).thenReturn(home);
@@ -677,7 +679,6 @@ public class RetreePluginTest
 
     private net.runelite.client.plugins.gpu.GpuPlugin enableGpu()
     {
-        plugin.callbacks = new net.runelite.client.callback.RenderCallbackManager();
         plugin.startUp();
         verify(plugin.overlays).add(plugin.outline);
         var gpu = mock(net.runelite.client.plugins.gpu.GpuPlugin.class);
@@ -720,7 +721,7 @@ public class RetreePluginTest
         doReturn(mock(RuneLiteObject.class)).when(client).createRuneLiteObject();
         tick();
         assertTrue(plugin.callbacks.drawObject(scene, tree));
-        verifyNoInteractions(gpu);
+        verify(gpu, never()).invalidateZone(any(), anyInt(), anyInt());
     }
 
     @Test
@@ -959,11 +960,11 @@ public class RetreePluginTest
     }
 
     @Test
-    public void softwareIgnoresStaleDistanceAfterGpuAndUsesTheOriginalCircle()
+    public void softwareIgnoresStaleDistanceAfterGpuAndCoversWhatTheGameDraws()
     {
         var gpu = enableGpu();
         when(scene.getDrawDistance()).thenReturn(50);
-        when(player.getLocalLocation()).thenReturn(home.plus(18 * 128, 18 * 128));
+        when(player.getLocalLocation()).thenReturn(home.dy(45 * 128));
         tick();
         assertFalse(plugin.callbacks.drawObject(scene, tree));
         when(client.getDrawCallbacks()).thenReturn(null);
@@ -971,7 +972,7 @@ public class RetreePluginTest
         assertTrue(plugin.callbacks.drawObject(scene, tree));
         verify(created.get(0)).setActive(false);
         assertEquals(1, created.size());
-        when(player.getLocalLocation()).thenReturn(home.dy(24 * 128));
+        when(player.getLocalLocation()).thenReturn(home.plus(25 * 128, 25 * 128));
         tick();
         assertEquals(2, created.size());
         verify(scene).getDrawDistance();
@@ -979,6 +980,112 @@ public class RetreePluginTest
         tick();
         verify(created.get(1)).setActive(false);
         assertFalse(plugin.callbacks.drawObject(scene, tree));
+    }
+
+    // Plugins like Visibility Enhancer put callbacks of their own in front of the renderer's.
+    private DrawCallbacks putLayerInFrontOf(Plugin graphics)
+    {
+        DrawCallbacks layer = mock(DrawCallbacks.class);
+        when(client.getDrawCallbacks()).thenReturn(layer);
+        Plugin inactive = mock(Plugin.class);
+        when(inactive.getName()).thenReturn("117 HD");
+        plugin.plugins = mock(PluginManager.class);
+        when(plugin.plugins.getPlugins()).thenReturn(List.of(mock(Plugin.class), inactive, graphics));
+        when(plugin.plugins.isPluginActive(graphics)).thenReturn(true);
+        return layer;
+    }
+
+    private Plugin hubPlugin(String name)
+    {
+        Plugin result = mock(Plugin.class);
+        when(result.getName()).thenReturn(name);
+        return result;
+    }
+
+    @Test
+    public void gpuBehindAnotherPluginsLayerStillReplacesTreesAtItsWholeDistance()
+    {
+        DrawCallbacks layer = putLayerInFrontOf(enableGpu());
+        when(scene.getDrawDistance()).thenReturn(184);
+        when(player.getLocalLocation()).thenReturn(home.dy(70 * 128));
+        tick();
+        assertEquals(1, created.size());
+        assertFalse(plugin.callbacks.drawObject(scene, tree));
+        verify(layer).invalidateZone(scene, 8, 8);
+    }
+
+    @Test
+    public void layersComingAndGoingDoNotRefreshTheScenery()
+    {
+        var gpu = enableGpu();
+        tick();
+        verify(gpu).invalidateZone(scene, 8, 8);
+        DrawCallbacks layer = putLayerInFrontOf(gpu);
+        tick();
+        when(client.getDrawCallbacks()).thenReturn(gpu);
+        tick();
+        assertEquals(1, created.size());
+        assertFalse(plugin.callbacks.drawObject(scene, tree));
+        verify(gpu).invalidateZone(scene, 8, 8);
+        verify(layer, never()).invalidateZone(any(), anyInt(), anyInt());
+
+        // The layer is the one in charge when the tree is felled.
+        when(client.getDrawCallbacks()).thenReturn(layer);
+        tick();
+        despawn(tree);
+        tick();
+        verify(layer).invalidateZone(scene, 8, 8);
+        assertTrue(plugin.callbacks.drawObject(scene, tree));
+    }
+
+    @Test
+    public void hubVersionsOfTheGpuPluginReplaceTreesToo()
+    {
+        enableGpu();
+        when(scene.getDrawDistance()).thenReturn(50);
+        when(player.getLocalLocation()).thenReturn(home.dy(45 * 128));
+        for (String name : new String[]{"GPU (experimental)", "Region Locker GPU"})
+        {
+            DrawCallbacks renderer = putLayerInFrontOf(hubPlugin(name));
+            tick();
+            assertFalse(plugin.callbacks.drawObject(scene, tree));
+            verify(renderer, atLeastOnce()).invalidateZone(scene, 8, 8);
+        }
+        assertEquals(1, created.size());
+    }
+
+    @Test
+    public void otherRenderersKeepTheOriginalsAndCoverTheirWholeDrawDistance()
+    {
+        enableGpu();
+        DrawCallbacks renderer = putLayerInFrontOf(hubPlugin("GPU (legacy)"));
+        when(scene.getDrawDistance()).thenReturn(50);
+        when(player.getLocalLocation()).thenReturn(home.dy(45 * 128));
+        tick();
+        assertEquals(1, created.size());
+        assertTrue(plugin.callbacks.drawObject(scene, tree));
+        verify(scene).getExtendedTiles();
+        verify(renderer, never()).invalidateZone(any(), anyInt(), anyInt());
+    }
+
+    @Test
+    public void quicklySwitchingOffAndOnKeepsReplacingTrees()
+    {
+        enableGpu();
+        tick();
+        // The game thread only gets to the cleanup after the plugin has started again.
+        List<Runnable> waiting = new ArrayList<>();
+        doAnswer(i -> waiting.add(i.getArgument(0))).when(plugin.clientThread).invoke(any(Runnable.class));
+        plugin.shutDown();
+        plugin.startUp();
+        waiting.forEach(Runnable::run);
+        verify(created.get(0)).setActive(false);
+        assertTrue(plugin.callbacks.drawObject(scene, tree));
+        tick();
+        assertEquals(2, created.size());
+        assertFalse(plugin.callbacks.drawObject(scene, tree));
+        plugin.shutDown();
+        assertTrue(plugin.callbacks.drawObject(scene, tree));
     }
 
     @Test
