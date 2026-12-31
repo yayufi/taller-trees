@@ -8,6 +8,7 @@
 - Redesigned maples with forked trunks and wide crowns, both wild and farmed.
 - Fixed gray inner leaves on ordinary trees and oaks.
 - Fixed Lost City's leprechaun tree staying small.
+- Fixed outline behind trees missing at some camera angles, such as straight north.
 
 ## 1.0.1
 

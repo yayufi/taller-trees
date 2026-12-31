@@ -143,6 +143,18 @@ public class PlayerOutlineTest
     }
 
     @Test
+    public void aLevelEdgeBetweenTwoRowsStillCovers()
+    {
+        // The top of the tree is at 275.75, below the middle of its first row.
+        tree(panel(-300, 0, -119.4f, 200), 200);
+        BufferedImage screen = draw();
+        for (int y = 210; y < 390; y++)
+        {
+            assertColor(y < 276 ? NOTHING : FILL, screen, 385, y);
+        }
+    }
+
+    @Test
     public void treesThatDoNotCoverThePlayerDrawNothing()
     {
         tree(panel(-300, 300, -400, 200), -200);

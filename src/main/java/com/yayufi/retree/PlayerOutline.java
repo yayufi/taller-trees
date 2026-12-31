@@ -469,6 +469,11 @@ class PlayerOutline extends Overlay
                 last = Math.min(last, rowLast[row] - west);
             }
             int from = (int) Math.ceil(Math.max(0, first)), to = (int) Math.floor(Math.min(east - west, last));
+            // A row outside a face with a level edge would start at infinity.
+            if (from > to)
+            {
+                continue;
+            }
             float near = az + (bz - az) * (v + stepB * from) + (cz - az) * (w + stepC * from);
             float step = (bz - az) * stepB + (cz - az) * stepC;
             int start = row * width + west;
