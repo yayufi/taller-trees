@@ -24,7 +24,7 @@ public class TreeCoverageTest
                 seen.add(crown);
             }
         }
-        assertEquals(166, count);
+        assertEquals(167, count);
         assertEquals(EnumSet.allOf(Crown.class), seen);
     }
 
@@ -42,7 +42,8 @@ public class TreeCoverageTest
             ObjectID.DARKWOOD_TREE_DEFAULT02, ObjectID.AVIUM_ACACIA_1,
             ObjectID.TREE_PINE_BRACKENTOP01, ObjectID.TREE_PINE_BRACKENTOP02, ObjectID.TREE_PINE_BRACKENTOP03,
             ObjectID.TREE_REDWOOD_DEFAULT01, ObjectID.TREE_REDWOOD_DEFAULT02, ObjectID.TREE_REDWOOD_DEFAULT03,
-            ObjectID.XMAS24_TREE01_SNOW01, ObjectID.XMAS24_TREE02_SNOW01, ObjectID.XMAS24_OAKTREE01_SNOW01
+            ObjectID.XMAS24_TREE01_SNOW01, ObjectID.XMAS24_TREE02_SNOW01, ObjectID.XMAS24_OAKTREE01_SNOW01,
+            ObjectID.LEPRECHAUNTREE
         };
         for (int id : ids)
         {

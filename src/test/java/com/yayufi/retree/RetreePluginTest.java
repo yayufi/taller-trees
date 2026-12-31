@@ -1520,7 +1520,7 @@ public class RetreePluginTest
             ObjectID.TREE_AUTUMN01, ObjectID.TREE_AUTUMN02,
             ObjectID.TREE2, ObjectID.NEWBIETREE2, ObjectID.LIGHTTREE2, ObjectID.TREE3,
             ObjectID.TREE_NORMAL_DEFAULT01, ObjectID.TUT2_TREE2, ObjectID.TUT2_TREE2_NOOP,
-            ObjectID.GIM_TREE, ObjectID.ZEP_TREE2, ObjectID.ZEP_TREE3,
+            ObjectID.GIM_TREE, ObjectID.ZEP_TREE2, ObjectID.ZEP_TREE3, ObjectID.LEPRECHAUNTREE,
             ObjectID.TREE2_AUTUMN01, ObjectID.TREE2_AUTUMN02,
             ObjectID.OAKTREE, ObjectID.NEWBIEOAKTREE, ObjectID.OAKTREE_NOOP, ObjectID.TREE_OAK_DEFAULT01,
             ObjectID.TUT2_OAK, ObjectID.TUT2_OAK_NOOP, ObjectID.GIM_OAKTREE,

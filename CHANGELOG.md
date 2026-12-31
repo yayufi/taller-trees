@@ -7,6 +7,7 @@
 - Redesigned weeping willows with full crowns and long hanging branches.
 - Redesigned maples with forked trunks and wide crowns, both wild and farmed.
 - Fixed gray inner leaves on ordinary trees and oaks.
+- Fixed Lost City's leprechaun tree staying small.
 
 ## 1.0.1
 

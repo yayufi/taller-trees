@@ -33,7 +33,8 @@ enum Crown
     TUT2_OAK(tree(1571, 100, 114, Growth.CLASSIC).light(0, 0), ObjectID.TUT2_OAK, ObjectID.TUT2_OAK_NOOP,
         ObjectID.GIM_OAKTREE),
     ZEP_TREE(tree(1570, 90, 110, Growth.CLASSIC).light(0, 0).colors(3470, 5665), ObjectID.ZEP_TREE),
-    ZEP_TREE2(tree(1637, 118, 128, Growth.CLASSIC).light(0, 0).colors(3470, 5665), ObjectID.ZEP_TREE2),
+    ZEP_TREE2(tree(1637, 118, 128, Growth.CLASSIC).light(0, 0).colors(3470, 5665), ObjectID.ZEP_TREE2,
+        ObjectID.LEPRECHAUNTREE),
     ZEP_TREE3(tree(1637, 118, 128, Growth.CLASSIC).scale(100, 100, 100).light(0, 0), ObjectID.ZEP_TREE3),
 
     // Autumn foliage
