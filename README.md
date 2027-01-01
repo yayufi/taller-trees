@@ -11,7 +11,11 @@ Gives trees more natural proportions.
 
 ## Keeps Jagex's art style
 
-<p><img src="docs/Willows.png" alt="A player by a lake, with tall weeping willows and orange maples around it" width="765"></p>
+<p><img src="docs/Lake.png" alt="A player by a lake, with tall weeping willows and orange maples around it" width="765"></p>
+
+<br>
+
+<p><img src="docs/Willows.png" alt="The same weeping willows in Draynor Village before and after, several times the player's height afterwards" width="765"></p>
 
 <br>
 <br>
