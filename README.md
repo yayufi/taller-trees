@@ -20,6 +20,12 @@ Forests now feel like forests.
 
 <br>
 
+Natural proportions everywhere, even in Auburnvale.
+
+<p><img src="docs/Auburnvale.png" alt="A player by the water in Auburnvale, next to a tall weeping willow, orange maples and pines" width="765"></p>
+
+<br>
+
 <p><img src="docs/Lake.png" alt="A player by a lake, with tall weeping willows and orange maples around it" width="765"></p>
 
 <br>
