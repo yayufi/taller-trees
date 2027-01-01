@@ -155,6 +155,13 @@ public class PlayerOutlineTest
     }
 
     @Test
+    public void drawsAfterPluginsThatEraseOverlaysInFrontOfThePlayer()
+    {
+        // Tile Layers does it at 2, and Improved Tile Indicators at 0.6.
+        assertTrue(new PlayerOutline(client, plugin, config).getPriority() > 2);
+    }
+
+    @Test
     public void treesThatDoNotCoverThePlayerDrawNothing()
     {
         tree(panel(-300, 300, -400, 200), -200);

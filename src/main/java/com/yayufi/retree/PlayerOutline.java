@@ -94,8 +94,9 @@ class PlayerOutline extends Overlay
         this.config = config;
         setPosition(OverlayPosition.DYNAMIC);
         setLayer(OverlayLayer.ABOVE_SCENE);
-        // Names, markers and other overlays go on top.
-        setPriority(PRIORITY_LOW);
+        // After tile plugins that erase overlays in front of the player. Tile
+        // Layers does that last, one above the highest priority.
+        setPriority(PRIORITY_HIGHEST + 2);
     }
 
     @Override
