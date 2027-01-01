@@ -9,7 +9,7 @@ Gives trees more natural proportions.
 
 <br>
 
-## Keeps Jagex's art style
+## True to Jagex's art style
 
 <p><img src="docs/Lake.png" alt="A player by a lake, with tall weeping willows and orange maples around it" width="765"></p>
 
