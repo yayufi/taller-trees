@@ -14,6 +14,12 @@ Gives trees more natural proportions.
 
 ## True to Jagex's art style
 
+Forests now feel like forests.
+
+<p><img src="docs/Forest.png" alt="A player standing among dozens of tall trees" width="765"></p>
+
+<br>
+
 <p><img src="docs/Lake.png" alt="A player by a lake, with tall weeping willows and orange maples around it" width="765"></p>
 
 <br>
