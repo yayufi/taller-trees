@@ -33,19 +33,7 @@ Shows a soft outline when a tree covers you. Off by default.
 
 Found a bug or have an idea? Message **yayufi** on Discord or **Yayufi** in game.
 
-<details>
-<summary>Build and run locally</summary>
-
-Use JDK 17 or 21. On Windows, run **Launch-Taller-Trees.cmd** to open the development client.
-
-On Linux or macOS, run these from the project folder:
-
-```sh
-./gradlew -PruneLiteVersion=1.13.10 clean build
-./gradlew -PruneLiteVersion=1.13.10 run
-```
-
-</details>
+To build Taller Trees yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 <br>
 
