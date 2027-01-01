@@ -3,7 +3,7 @@
 Gives trees more natural proportions.
 
 <p><img src="docs/Path.png" alt="A player on a path between trees several times their height" width="765"><br>
-<em>Covers all of Gielinor. Requires RuneLite's <b>GPU</b> plugin or <a href="https://runelite.net/plugin-hub/show/117hd">117 HD</a>.</em></p>
+<em>Covers all of Gielinor. Requires RuneLite's <ins>GPU</ins> plugin or <a href="https://runelite.net/plugin-hub/show/117hd">117 HD</a>.</em></p>
 
 [Patch notes](#patch-notes)
 
@@ -31,7 +31,7 @@ Shows a soft outline when a tree covers you. Off by default.
 
 ## Feedback
 
-Found a bug or have an idea? Message **yayufi** on Discord or **Yayufi** in game.
+Found a bug or have an idea? Message <ins>yayufi</ins> on Discord or <ins>Yayufi</ins> in game.
 
 To build Taller Trees yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
