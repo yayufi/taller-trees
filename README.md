@@ -26,7 +26,9 @@ Natural proportions everywhere, even in Auburnvale.
 
 <br>
 
-<p><img src="docs/Lake.png" alt="A player by a lake, with tall weeping willows and orange maples around it" width="765"></p>
+Palms tower over the jungle.
+
+<p><img src="docs/Jungle.png" alt="A player among tall palms and purple plants in a jungle at night, with 117 HD on" width="765"></p>
 
 <br>
 <br>
