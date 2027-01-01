@@ -16,7 +16,7 @@ Gives trees more natural proportions.
 
 Forests now feel like forests.
 
-<p><img src="docs/Forest.png" alt="A player standing among dozens of tall trees" width="765"></p>
+<p><img src="docs/Forest.png" alt="A player in a forest, standing among trunks several times their height" width="765"></p>
 
 <br>
 
