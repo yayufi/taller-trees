@@ -26,9 +26,9 @@ Natural proportions everywhere, even in Auburnvale.
 
 <br>
 
-Palms tower over the jungle.
+Sunbleak finally has some shade.
 
-<p><img src="docs/Jungle.png" alt="A player among tall palms and purple plants in a jungle at night, with 117 HD on" width="765"></p>
+<p><img src="docs/Sunbleak.png" alt="A player between wide ironwoods and tall palms on Sunbleak Island, with 117 HD on" width="765"></p>
 
 <br>
 <br>
