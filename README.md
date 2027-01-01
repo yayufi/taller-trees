@@ -20,7 +20,7 @@ Gives trees more natural proportions.
 <br>
 <br>
 
-## Outline behind trees
+## See yourself behind trees
 
 Shows a soft outline when a tree covers you. Off by default.
 
