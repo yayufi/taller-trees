@@ -11,7 +11,7 @@ Gives trees more natural proportions.
 
 ## Keeps Jagex's art style
 
-<p><img src="docs/Forest.png" alt="The same forest before and after, with the trees towering over the player afterwards" width="765"></p>
+<p><img src="docs/Willows.png" alt="A player by a lake, with tall weeping willows and orange maples around it" width="765"></p>
 
 <br>
 <br>
