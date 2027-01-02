@@ -7,11 +7,11 @@ import net.runelite.api.ModelData;
 // of leaves on it. Keep the trunk and spread a wide, flat crown over it.
 final class Ironwood
 {
-    private static final Bough CROWN = new Bough(5, 10, 205, 665, 150, 2);
-    private static final Bough SOUTH = new Bough(132, -119, 155, 560, 125, 1);
-    private static final Bough EAST = new Bough(158, 97, 155, 610, 135, 2.6f);
-    private static final Bough NORTH = new Bough(-106, 132, 155, 555, 125, 3.5f);
-    private static final Bough WEST = new Bough(-145, -62, 155, 595, 130, 5);
+    private static final Bough CROWN = new Bough(5, 10, 205, 665, 150, 2).solid();
+    private static final Bough SOUTH = new Bough(132, -119, 155, 560, 125, 1).solid();
+    private static final Bough EAST = new Bough(158, 97, 155, 610, 135, 2.6f).solid();
+    private static final Bough NORTH = new Bough(-106, 132, 155, 555, 125, 3.5f).solid();
+    private static final Bough WEST = new Bough(-145, -62, 155, 595, 130, 5).solid();
 
     private Ironwood() {}
 
@@ -43,20 +43,24 @@ final class Ironwood
         {
             return false;
         }
-        for (int i = 0; i < count; i++)
+        SOUTH.core(x, y, z, 0, 13, .72f, 266, 6, 287, 9);
+        EAST.core(x, y, z, 240, 13, .72f, 272, 9, 296, 6);
+        NORTH.core(x, y, z, 253, 13, .72f, 281, 6, 302, 9);
+        SOUTH.core(x, y, z, 210, 12, .72f);
+        EAST.core(x, y, z, 223, 12, .72f);
+        WEST.core(x, y, z, 198, 12, .72f);
+        for (int i = 13; i < count; i++)
         {
+            if (i >= 198 && i < 235 && i != 222 || i >= 240 && i < 311)
+            {
+                continue;
+            }
             float limb = Growth.smooth(180, 330, -y[i]);
             float width = 1.45f + .75f * limb;
             x[i] *= width;
             y[i] = y[i] > -185 ? y[i] * 1.2f : -222 - 1.7f * (-y[i] - 185);
             z[i] *= width;
         }
-        SOUTH.core(x, y, z, 0, 13, .72f);
-        EAST.core(x, y, z, 240, 13, .72f);
-        NORTH.core(x, y, z, 253, 13, .72f);
-        SOUTH.core(x, y, z, 210, 12, .72f);
-        EAST.core(x, y, z, 223, 12, .72f);
-        WEST.core(x, y, z, 198, 12, .72f);
         return true;
     }
 }

@@ -126,14 +126,14 @@ public class BoughTest
         // Wood vertices only, the tufts of leaves become the inside of a bough.
         for (boolean iron : new boolean[]{true, false})
         {
-            int count = iron ? 509 : 413, first = iron ? 270 : 250;
+            int count = iron ? 509 : 413, first = iron ? 311 : 359;
             float[] x = new float[count], y = new float[count], z = new float[count];
             for (int i = 0; i < count; i++)
             {
                 x[i] = z[i] = i % 7;
                 y[i] = i < first ? -300 - i % 5 : -360f * (i - first) / (count - 1 - first);
             }
-            ModelData data = mesh(x, y, z, first, iron ? 479 : 331, 8);
+            ModelData data = mesh(x, y, z, 250, iron ? 479 : 331, 8);
             assertTrue(iron ? Ironwood.trunk(data, count) : Rosewood.trunk(data, count));
             assertEquals(0, y[first], 0);
             for (int i = first + 1; i < count; i++)
@@ -142,6 +142,39 @@ public class BoughTest
             }
             assertTrue("Limbs reach the leaves", y[count - 1] < -500 && y[count - 1] > -600);
         }
+    }
+
+    @Test
+    public void solidLeavesNeverRunPastTheEdgeOfTheirTexture()
+    {
+        // Upper and lower corner of each panel's sides, all the way around.
+        int[][] sides = {{12, 13}, {15, 14}, {23, 24}, {21, 22}, {19, 20}, {17, 18}};
+        for (float phase = 0; phase < 6; phase += .5f)
+        {
+            ModelData data = leaves(37, 48);
+            assertTrue(new Bough(0, 0, 155, 630, 205, phase).solid().shape(data, 37));
+            float[][] at = {data.getVerticesX(), data.getVerticesY(), data.getVerticesZ()};
+            for (int i = 0; i < 6; i++)
+            {
+                int[] side = sides[i], next = sides[(i + 1) % 6];
+                int first = i == 0 ? 25 : 26 + 2 * i, second = i == 5 ? 25 : 28 + 2 * i;
+                assertParallel(at, side[0], next[0], side[1], next[1]);
+                assertParallel(at, first, second, i == 0 ? 26 : 25 + 2 * i, i == 5 ? 26 : 27 + 2 * i);
+            }
+        }
+    }
+
+    private static void assertParallel(float[][] at, int a, int b, int c, int d)
+    {
+        float[] upper = new float[3], lower = new float[3];
+        for (int i = 0; i < 3; i++)
+        {
+            upper[i] = at[i][b] - at[i][a];
+            lower[i] = at[i][d] - at[i][c];
+        }
+        assertEquals(0, upper[1], .01f);
+        assertEquals(0, lower[1], .01f);
+        assertEquals(0, (upper[0] * lower[2] - upper[2] * lower[0]) / (upper[0] * lower[0] + upper[2] * lower[2]), .001f);
     }
 
     @Test

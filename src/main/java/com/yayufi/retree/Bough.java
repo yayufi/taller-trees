@@ -23,6 +23,7 @@ final class Bough implements TreeModel.Shape
     private static final int[] EDGE = {13, 14, 24, 22, 20, 18};
 
     private final float x, z, radius, top, depth, phase;
+    private boolean solid;
 
     Bough(float x, float z, float radius, float top, float depth, float phase)
     {
@@ -32,6 +33,14 @@ final class Bough implements TreeModel.Shape
         this.top = top;
         this.depth = depth;
         this.phase = phase;
+    }
+
+    // Leaves without gaps end in a strip of stretched texture unless the two
+    // edges of a row are parallel, so only the open hem rises and falls.
+    Bough solid()
+    {
+        solid = true;
+        return this;
     }
 
     TreeModel crown(int texture)
@@ -67,7 +76,8 @@ final class Bough implements TreeModel.Shape
     }
 
     // Leaves of the original tree fill the inside of a bough, out of sight.
-    void core(float[] x, float[] y, float[] z, int first, int count, float size)
+    // More pairs of first vertex and count hold the texture on the leaves.
+    void core(float[] x, float[] y, float[] z, int first, int count, float size, int... more)
     {
         float left = Float.MAX_VALUE, right = -Float.MAX_VALUE, near = left, far = right, high = left, low = right;
         for (int i = first; i < first + count; i++)
@@ -79,22 +89,26 @@ final class Bough implements TreeModel.Shape
             high = Math.min(high, y[i]);
             low = Math.max(low, y[i]);
         }
-        for (int i = first; i < first + count; i++)
+        for (int pair = -2; pair < more.length; pair += 2)
         {
-            x[i] = this.x + size * radius * (2 * x[i] - left - right) / Math.max(1, right - left);
-            z[i] = this.z + size * radius * (2 * z[i] - near - far) / Math.max(1, far - near);
-            y[i] = -top + depth * (.20f + .60f * (y[i] - high) / Math.max(1, low - high));
+            int from = pair < 0 ? first : more[pair], end = from + (pair < 0 ? count : more[pair + 1]);
+            for (int i = from; i < end; i++)
+            {
+                x[i] = this.x + size * radius * (2 * x[i] - left - right) / Math.max(1, right - left);
+                z[i] = this.z + size * radius * (2 * z[i] - near - far) / Math.max(1, far - near);
+                y[i] = -top + depth * (.20f + .60f * (y[i] - high) / Math.max(1, low - high));
+            }
         }
     }
 
     private void cap(float[] x, float[] y, float[] z)
     {
-        place(x, y, z, 16, 0, 0, 0, 0);
+        place(x, y, z, 16, 0, 0, 0, 0, 0);
         for (int i = 0; i < 6; i++)
         {
             double angle = i * Math.PI / 3 + Math.PI;
-            place(x, y, z, SHOULDER[i], angle, .58f, .12f, 0);
-            place(x, y, z, EDGE[i], angle, .92f, .52f, .832f);
+            place(x, y, z, SHOULDER[i], angle, .58f, .12f, .92f, 0);
+            place(x, y, z, EDGE[i], angle, .92f, .52f, .92f, .832f);
         }
     }
 
@@ -112,18 +126,21 @@ final class Bough implements TreeModel.Shape
         for (int i = 0; i < corners; i++)
         {
             double angle = 2 * Math.PI * i / corners + half * Math.PI;
-            place(x, y, z, i == 0 ? first : first + 2 * i + 1, angle, width, down, 0);
-            place(x, y, z, i == 0 ? first + 1 : first + 2 * i, angle, edgeWidth, edgeDown, Math.min(1, 1.6f * edgeDown));
+            place(x, y, z, i == 0 ? first : first + 2 * i + 1, angle, width, down, edgeWidth, 0);
+            place(x, y, z, i == 0 ? first + 1 : first + 2 * i, angle, edgeWidth, edgeDown, edgeWidth, Math.min(1, 1.6f * edgeDown));
         }
     }
 
     // Uneven, but the same for every tree.
-    private void place(float[] x, float[] y, float[] z, int i, double angle, float width, float down, float sway)
+    private void place(float[] x, float[] y, float[] z, int i, double angle, float width, float down,
+                       float edgeWidth, float sway)
     {
         double turn = angle + 1.7 * phase;
-        float reach = radius * width * (1 + .17f * Math.min(1, 1.3f * width) * Willow.uneven(turn, phase));
+        float bend = .17f * Math.min(1, 1.3f * (solid ? edgeWidth : width));
+        float reach = radius * width * (1 + bend * Willow.uneven(turn, phase));
         x[i] = this.x + (float) Math.cos(turn) * reach;
         z[i] = this.z + (float) Math.sin(turn) * reach;
-        y[i] = -(top - depth * down + 15 * sway * Willow.uneven(2 * turn, phase + 3 * down));
+        float wave = solid && down < 1 ? 0 : 15 * sway;
+        y[i] = -(top - depth * down + wave * Willow.uneven(2 * turn, phase + 3 * down));
     }
 }

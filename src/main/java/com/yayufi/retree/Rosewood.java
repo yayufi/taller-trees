@@ -7,10 +7,12 @@ import net.runelite.api.ModelData;
 // Stretch the limbs and hang a full crown on them.
 final class Rosewood
 {
-    private static final Bough CROWN = new Bough(5, -5, 180, 680, 205, 4);
-    private static final Bough NORTH = new Bough(15, 125, 155, 630, 205, 1.4f);
-    private static final Bough EAST = new Bough(120, -115, 155, 555, 195, 2);
-    private static final Bough WEST = new Bough(-130, -50, 155, 595, 200, 5.3f);
+    private static final Bough CROWN = new Bough(5, -5, 180, 680, 205, 4).solid();
+    private static final Bough NORTH = new Bough(15, 125, 155, 630, 205, 1.4f).solid();
+    private static final Bough EAST = new Bough(120, -115, 155, 555, 195, 2).solid();
+    private static final Bough WEST = new Bough(-130, -50, 155, 595, 200, 5.3f).solid();
+
+    private static final float SIZE = .66f;
 
     private Rosewood() {}
 
@@ -42,16 +44,20 @@ final class Rosewood
         {
             return false;
         }
+        NORTH.core(x, y, z, 119, 41, SIZE, 160, 3, 251, 36);
+        EAST.core(x, y, z, 163, 41, SIZE, 204, 3, 287, 36);
+        WEST.core(x, y, z, 207, 41, SIZE, 248, 3, 323, 36);
         for (int i = 0; i < count; i++)
         {
+            if (i >= 119 && i < 359)
+            {
+                continue;
+            }
             float width = 1.35f + .55f * Growth.smooth(175, 300, -y[i]);
             x[i] *= width;
             y[i] = y[i] > -175 ? y[i] * 1.35f : -236 - 1.75f * (-y[i] - 175);
             z[i] *= width;
         }
-        NORTH.core(x, y, z, 119, 41, .80f);
-        EAST.core(x, y, z, 163, 41, .80f);
-        WEST.core(x, y, z, 207, 41, .80f);
         return true;
     }
 }
