@@ -4,6 +4,8 @@
 
 ## 1.2.0
 
+The final batch of taller trees, completing Gielinor while staying true to Jagex's art style.
+
 - Added taller white tree and elegant tree at Varrock Castle.
 - Improved taller ironwoods and rosewoods with wider, fuller crowns, both wild and farmed.
 
