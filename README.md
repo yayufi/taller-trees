@@ -50,8 +50,6 @@ Shows a soft outline when a tree covers you. Off by default.
 
 Found a bug or have an idea? Message <ins>yayufi</ins> on Discord or <ins>Yayufi</ins> in game.
 
-To build Taller Trees yourself, see [CONTRIBUTING.md](CONTRIBUTING.md).
-
 <br>
 
 ## License
