@@ -26,9 +26,9 @@ Natural proportions everywhere, even in Auburnvale.
 
 <br>
 
-Sunbleak finally has some shade.
+The turtles finally have some shade.
 
-<p><img src="docs/Sunbleak.png" alt="A player between wide ironwoods and tall palms on Sunbleak Island, with 117 HD on" width="765"></p>
+<p><img src="docs/Sunbleak.png" alt="A player and three turtles between wide ironwoods and tall palms on Sunbleak Island, with 117 HD on" width="765"></p>
 
 <br>
 <br>
