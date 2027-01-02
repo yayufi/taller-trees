@@ -16,7 +16,7 @@ Gives trees more natural proportions.
 
 Forests now feel like forests.
 
-<p><img src="docs/Forest.png" alt="A player in a forest, standing among trunks several times their height" width="765"></p>
+<p><img src="docs/Tall-forest.png" alt="A player in a forest, standing among trunks several times their height" width="765"></p>
 
 <br>
 
@@ -41,7 +41,7 @@ Shows a soft outline when a tree covers you. Off by default.
 
 <br>
 
-<p><img src="docs/HD.png" alt="Tall autumn trees around a campfire at night, with 117 HD on" width="765"></p>
+<p><img src="docs/Campfire.png" alt="Tall autumn trees around a campfire at night, with 117 HD on" width="765"></p>
 
 <br>
 <br>
